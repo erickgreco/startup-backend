@@ -23,7 +23,7 @@ func NewLeadService(repo domain.LeadRepository) *LeadService {
 
 func (s *LeadService) CreateLead(ctx context.Context, req *domain.LeadRequest) (*domain.LeadsModel, error) {
 	if !req.Source.IsValid() {
-		return nil, fmt.Errorf("leads_service: create_lead: source %q: %w", req.Source, domain.ErrInvalidSource)
+		return nil, fmt.Errorf("leads_service: create_lead: source %q: %w", req.Source, domain.ErrInvalidLeadSource)
 	}
 
 	if req.Name == "" || req.Email == "" {
@@ -73,7 +73,7 @@ func (s *LeadService) GetLeadByID(ctx context.Context, id uuid.UUID) (*domain.Le
 
 func (s *LeadService) UpdateLeadStatus(ctx context.Context, id uuid.UUID, status domain.LeadStatus) (*domain.LeadsModel, error) {
 	if !status.IsValid() {
-		return nil, fmt.Errorf("leads_service: update_lead_status: status: %q: %w", status, domain.ErrInvalidData)
+		return nil, fmt.Errorf("leads_service: update_lead_status: status: %q: %w", status, domain.ErrInvalidLeadStatus)
 	}
 
 	lead, err := s.repo.UpdateLeadStatus(ctx, id, status)

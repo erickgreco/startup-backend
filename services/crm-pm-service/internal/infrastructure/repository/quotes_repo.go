@@ -30,7 +30,7 @@ func (r *QuoteRepository) CreateQuote(ctx context.Context, quote *domain.QuotesM
 
 	tx, err := r.pool.Begin(ctx)
 	if err != nil {
-		return nil, fmt.Errorf("quotes_repo: create_quote: begin_transaction: %w", translateWriteError(err))
+		return nil, fmt.Errorf("quotes_repo: create_quote: begin_transaction: %w", translateError(err))
 	}
 	defer tx.Rollback(ctx) //nolint:errcheck // Rollback after Commit returns pgx.TxClosed; expected
 
@@ -38,7 +38,7 @@ func (r *QuoteRepository) CreateQuote(ctx context.Context, quote *domain.QuotesM
 
 	quoteRow, err := qtx.CreateQuote(ctx, quoteDomainToGen(quote))
 	if err != nil {
-		return nil, fmt.Errorf("quotes_repo: create_quote: insert_quote: %w", translateWriteError(err))
+		return nil, fmt.Errorf("quotes_repo: create_quote: insert_quote: %w", translateError(err))
 	}
 
 	itemRows := make([]sqlgen.QuoteItem, 0, len(quote.Items))
@@ -60,12 +60,12 @@ func (r *QuoteRepository) CreateQuote(ctx context.Context, quote *domain.QuotesM
 		}
 
 		if batchErr != nil {
-			return nil, fmt.Errorf("quotes_repo: create_quote: insert_quote_items: %w", translateWriteError(batchErr))
+			return nil, fmt.Errorf("quotes_repo: create_quote: insert_quote_items: %w", translateError(batchErr))
 		}
 	}
 
 	if err := tx.Commit(ctx); err != nil {
-		return nil, fmt.Errorf("quotes_repo: create_quote: commit_transaction: %w", translateWriteError(err))
+		return nil, fmt.Errorf("quotes_repo: create_quote: commit_transaction: %w", translateError(err))
 	}
 
 	return genToQuoteDomain(quoteRow, itemRows), nil
@@ -77,12 +77,12 @@ func (r *QuoteRepository) GetQuoteByID(ctx context.Context, id uuid.UUID) (*doma
 
 	quoteRow, err := r.queries.GetQuoteByID(ctx, id)
 	if err != nil {
-		return nil, fmt.Errorf("quotes_repo: get_quote_by_id: %w", translateReadError(err))
+		return nil, fmt.Errorf("quotes_repo: get_quote_by_id: %w", translateLookupError(err, domain.ErrQuoteNotFound))
 	}
 
 	itemRows, err := r.queries.ListQuoteItemsByQuoteID(ctx, id)
 	if err != nil {
-		return nil, fmt.Errorf("quotes_repo: get_quote_by_id: list_items: %w", translateReadError(err))
+		return nil, fmt.Errorf("quotes_repo: get_quote_by_id: list_items: %w", translateError(err))
 	}
 
 	return genToQuoteDomain(quoteRow, itemRows), nil
@@ -94,7 +94,7 @@ func (r *QuoteRepository) UpdateQuote(ctx context.Context, quote *domain.QuotesM
 
 	tx, err := r.pool.Begin(ctx)
 	if err != nil {
-		return nil, fmt.Errorf("quotes_repo: update_quote: begin_transaction: %w", translateWriteError(err))
+		return nil, fmt.Errorf("quotes_repo: update_quote: begin_transaction: %w", translateError(err))
 	}
 	defer tx.Rollback(ctx) //nolint:errcheck // Rollback after Commit returns pgx.TxClosed; expected
 
@@ -102,16 +102,16 @@ func (r *QuoteRepository) UpdateQuote(ctx context.Context, quote *domain.QuotesM
 
 	quoteRow, err := qtx.UpdateQuote(ctx, quoteDomainToGenUpdate(quote))
 	if err != nil {
-		return nil, fmt.Errorf("quotes_repo: update_quote: update_quote: %w", translateUpdateError(err))
+		return nil, fmt.Errorf("quotes_repo: update_quote: update_quote: %w", translateLookupError(err, domain.ErrQuoteNotFound))
 	}
 
 	affected, err := qtx.DeleteQuoteItemsByQuoteID(ctx, quote.ID)
 	if err != nil {
-		return nil, fmt.Errorf("quotes_repo: update_quote: delete_quote_items: %w", translateWriteError(err))
+		return nil, fmt.Errorf("quotes_repo: update_quote: delete_quote_items: %w", translateError(err))
 	}
 
 	if affected == 0 {
-		return nil, domain.ErrInternal
+		return nil, fmt.Errorf("quotes_repo: update_quote: delete_quote_items: no_items_found: %w", domain.ErrInternal)
 	}
 
 	itemRows := make([]sqlgen.QuoteItem, 0, len(quote.Items))
@@ -133,12 +133,12 @@ func (r *QuoteRepository) UpdateQuote(ctx context.Context, quote *domain.QuotesM
 		}
 
 		if batchErr != nil {
-			return nil, fmt.Errorf("quotes_repo: update_quote: insert_quote_items: %w", translateWriteError(batchErr))
+			return nil, fmt.Errorf("quotes_repo: update_quote: insert_quote_items: %w", translateError(batchErr))
 		}
 	}
 
 	if err := tx.Commit(ctx); err != nil {
-		return nil, fmt.Errorf("quotes_repo: update_quote: commit_transaction: %w", translateWriteError(err))
+		return nil, fmt.Errorf("quotes_repo: update_quote: commit_transaction: %w", translateError(err))
 	}
 
 	return genToQuoteDomain(quoteRow, itemRows), nil
@@ -150,11 +150,11 @@ func (r *QuoteRepository) DeleteQuote(ctx context.Context, id uuid.UUID) error {
 
 	affected, err := r.queries.DeleteQuote(ctx, id)
 	if err != nil {
-		return fmt.Errorf("quotes_repo: delete_quote: %w", translateWriteError(err))
+		return fmt.Errorf("quotes_repo: delete_quote: %w", translateError(err))
 	}
 
 	if affected == 0 {
-		return domain.ErrNotFound
+		return fmt.Errorf("quotes_repo: delete_quote: %w", domain.ErrQuoteNotFound)
 	}
 
 	return nil

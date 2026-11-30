@@ -138,7 +138,7 @@ func (s *QuoteService) GetQuoteByID(ctx context.Context, id uuid.UUID) (*domain.
 // * Actualiza el draft, no cambia status ni fechas (solo updatedAt a nivel db)
 func (s *QuoteService) UpdateQuote(ctx context.Context, quoteID uuid.UUID, req *domain.QuoteRequest) (*domain.QuotesModel, error) {
 	if err := validateRequest(req); err != nil {
-		return nil, fmt.Errorf("quote_service: create_manual_quote: %w", err)
+		return nil, fmt.Errorf("quote_service: update_quote: %w", err)
 	}
 
 	existing, err := s.quoteRepo.GetQuoteByID(ctx, quoteID)
@@ -147,7 +147,7 @@ func (s *QuoteService) UpdateQuote(ctx context.Context, quoteID uuid.UUID, req *
 	}
 
 	if existing.Status != domain.QuoteStatusDraft {
-		return nil, domain.ErrInvalidStatusForUpdate
+		return nil, fmt.Errorf("quote_service: update_quote: status %q: %w", existing.Status, domain.ErrQuoteNotDraft)
 	}
 
 	items, totalSubtotal, err := buildItems(existing.ID, req.Items)
@@ -193,11 +193,11 @@ func (s *QuoteService) DeleteQuote(ctx context.Context, id uuid.UUID) error {
 	}
 
 	if quote.Status != domain.QuoteStatusDraft {
-		return domain.ErrUnableToDeleteQuote
+		return fmt.Errorf("quote_service: delete_quote: status %q: %w", quote.Status, domain.ErrQuoteNotDraft)
 	}
 
 	if err := s.quoteRepo.DeleteQuote(ctx, id); err != nil {
-		return err
+		return fmt.Errorf("quote_service: delete_quote: %w", err)
 	}
 
 	return nil
@@ -214,12 +214,12 @@ func buildItems(quoteID uuid.UUID, reqItems []domain.ItemRequest) ([]domain.Quot
 	for i, item := range reqItems {
 		subtotal, err := item.UnitPrice.Mul(item.Quantity)
 		if err != nil {
-			return nil, money.Amount{}, fmt.Errorf("items[%d]: %w: %w", i, domain.ErrInvalidData, err)
+			return nil, money.Amount{}, fmt.Errorf("items[%d]: %w: %w", i, domain.ErrAmountOutOfRange, err)
 		}
 
 		total, err = total.Add(subtotal)
 		if err != nil {
-			return nil, money.Amount{}, fmt.Errorf("items[%d]: %w: %w", i, domain.ErrInvalidData, err)
+			return nil, money.Amount{}, fmt.Errorf("items[%d]: %w: %w", i, domain.ErrAmountOutOfRange, err)
 		}
 
 		items[i] = domain.QuoteItem{

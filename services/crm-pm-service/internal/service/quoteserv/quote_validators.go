@@ -1,6 +1,8 @@
 package quoteserv
 
 import (
+	"fmt"
+
 	"github.com/erickgreco/startup-backend/services/crm-pm-service/internal/domain"
 )
 
@@ -27,12 +29,12 @@ func validateRequestItems(reqItems []domain.ItemRequest) error {
 		return domain.ErrMissingItems
 	}
 
-	for _, item := range reqItems {
+	for i, item := range reqItems {
 		switch {
-		case !item.Quantity.IsPositive():
-			return domain.ErrInvalidQuantity
+		case !domain.IsValidQuantity(item.Quantity):
+			return fmt.Errorf("items[%d]: %w", i, domain.ErrInvalidQuantity)
 		case !item.UnitPrice.IsPositive():
-			return domain.ErrInvalidUnitPrice
+			return fmt.Errorf("items[%d]: %w", i, domain.ErrInvalidUnitPrice)
 		}
 	}
 

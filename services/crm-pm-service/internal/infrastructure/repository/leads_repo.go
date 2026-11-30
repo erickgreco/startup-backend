@@ -31,7 +31,7 @@ func (r *LeadRepository) CreateLead(ctx context.Context, lead *domain.LeadsModel
 
 	row, err := r.queries.CreateLead(ctx, leadDomainToGen(lead))
 	if err != nil {
-		return nil, fmt.Errorf("leads_repo: create_lead: %w", translateWriteError(err))
+		return nil, fmt.Errorf("leads_repo: create_lead: %w", translateError(err))
 	}
 
 	return genToLeadDomain(row), nil
@@ -43,7 +43,7 @@ func (r *LeadRepository) GetLeadsByStatus(ctx context.Context, status domain.Lea
 
 	rows, err := r.queries.GetLeadsByStatus(ctx, string(status))
 	if err != nil {
-		return nil, fmt.Errorf("leads_repo: get_leads_by_status: %w", translateReadError(err))
+		return nil, fmt.Errorf("leads_repo: get_leads_by_status: %w", translateError(err))
 	}
 
 	leads := make([]*domain.LeadsModel, 0, len(rows))
@@ -60,7 +60,7 @@ func (r *LeadRepository) GetLeadByID(ctx context.Context, id uuid.UUID) (*domain
 
 	row, err := r.queries.GetLeadByID(ctx, id)
 	if err != nil {
-		return nil, fmt.Errorf("leads_repo: get_lead_by_id: %w", translateReadError(err))
+		return nil, fmt.Errorf("leads_repo: get_lead_by_id: %w", translateLookupError(err, domain.ErrLeadNotFound))
 	}
 
 	return genToLeadDomain(row), nil
@@ -72,7 +72,7 @@ func (r *LeadRepository) UpdateLeadStatus(ctx context.Context, id uuid.UUID, sta
 
 	row, err := r.queries.UpdateLeadStatus(ctx, string(status), id)
 	if err != nil {
-		return nil, fmt.Errorf("leads_repo: update_lead_status: %w", translateUpdateError(err))
+		return nil, fmt.Errorf("leads_repo: update_lead_status: %w", translateLookupError(err, domain.ErrLeadNotFound))
 	}
 
 	return genToLeadDomain(row), nil
@@ -84,11 +84,11 @@ func (r *LeadRepository) DeleteLead(ctx context.Context, id uuid.UUID) error {
 
 	affected, err := r.queries.DeleteLead(ctx, id)
 	if err != nil {
-		return fmt.Errorf("leads_repo: delete_lead: %w", translateWriteError(err))
+		return fmt.Errorf("leads_repo: delete_lead: %w", translateDeleteError(err, domain.ErrLeadHasQuotes))
 	}
 
 	if affected == 0 {
-		return domain.ErrNotFound
+		return fmt.Errorf("leads_repo: delete_lead: %w", domain.ErrLeadNotFound)
 	}
 
 	return nil
@@ -100,7 +100,7 @@ func (r *LeadRepository) GetLeadsByEmail(ctx context.Context, email string) ([]*
 
 	rows, err := r.queries.GetLeadsByEmail(ctx, email)
 	if err != nil {
-		return nil, fmt.Errorf("leads_repo: get_leads_by_email: %w", translateReadError(err))
+		return nil, fmt.Errorf("leads_repo: get_leads_by_email: %w", translateError(err))
 	}
 
 	leads := make([]*domain.LeadsModel, 0, len(rows))

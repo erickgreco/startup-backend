@@ -32,7 +32,7 @@ func (r CreateQuoteRequest) ToDomain() (*domain.QuoteRequest, error) {
 
 	payMethod := domain.PayMethod(r.PaymentMethod)
 	if !payMethod.IsValid() {
-		return nil, fmt.Errorf("dto: invalid_payment_method: %q", r.PaymentMethod)
+		return nil, fmt.Errorf("dto: %w: %q", domain.ErrInvalidPaymentMethod, r.PaymentMethod)
 	}
 
 	items := make([]domain.ItemRequest, len(r.Items))
@@ -72,7 +72,7 @@ type ItemRequest struct {
 func (i ItemRequest) itemToDomain() (*domain.ItemRequest, error) {
 	qty, err := decimal.NewFromString(i.Quantity)
 	if err != nil {
-		return nil, fmt.Errorf("dto: invalid_quantity: %q: %w", i.Quantity, err)
+		return nil, fmt.Errorf("dto: %w: %w", domain.ErrInvalidQuantity, err)
 	}
 
 	price, err := money.ParseAmount(i.UnitPrice)
