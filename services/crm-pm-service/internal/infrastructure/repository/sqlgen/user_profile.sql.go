@@ -9,6 +9,7 @@ import (
 	"context"
 	"time"
 
+	"github.com/erickgreco/startup-backend/shared/money"
 	"github.com/google/uuid"
 )
 
@@ -32,7 +33,7 @@ type CreateUserProfileParams struct {
 	BusinessName    *string
 	Industry        string
 	LogoUrl         *string
-	DefaultCurrency string
+	DefaultCurrency money.Currency
 	Timezone        string
 	Language        string
 	WebsiteUrl      *string
@@ -162,7 +163,7 @@ type UpdateUserProfileParams struct {
 	BusinessName    *string
 	Industry        string
 	LogoUrl         *string
-	DefaultCurrency string
+	DefaultCurrency money.Currency
 	Language        string
 	WebsiteUrl      *string
 	ID              uuid.UUID

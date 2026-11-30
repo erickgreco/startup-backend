@@ -2,7 +2,6 @@ package quoteserv
 
 import (
 	"github.com/erickgreco/startup-backend/services/crm-pm-service/internal/domain"
-	"github.com/shopspring/decimal"
 )
 
 func validateRequest(req *domain.QuoteRequest) error {
@@ -30,9 +29,9 @@ func validateRequestItems(reqItems []domain.ItemRequest) error {
 
 	for _, item := range reqItems {
 		switch {
-		case item.Quantity.LessThanOrEqual(decimal.Zero):
+		case !item.Quantity.IsPositive():
 			return domain.ErrInvalidQuantity
-		case item.UnitPrice.LessThanOrEqual(domain.ZeroMoney) || item.UnitPrice.HasSubCentPrecision():
+		case !item.UnitPrice.IsPositive():
 			return domain.ErrInvalidUnitPrice
 		}
 	}

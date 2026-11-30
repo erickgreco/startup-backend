@@ -9,6 +9,7 @@ import (
 	"context"
 	"time"
 
+	"github.com/erickgreco/startup-backend/shared/money"
 	"github.com/google/uuid"
 )
 
@@ -39,9 +40,9 @@ type CreateQuoteParams struct {
 	PaymentMethod                string
 	Status                       string
 	CreatedAt                    time.Time
-	Subtotal                     int64
-	Total                        int64
-	Currency                     string
+	Subtotal                     money.Amount
+	Total                        money.Amount
+	Currency                     money.Currency
 	Notes                        *string
 }
 
@@ -256,9 +257,9 @@ type UpdateQuoteParams struct {
 	ProjectEstimatedDurationDays int32
 	FunctionalityExample         *string
 	PaymentMethod                string
-	Subtotal                     int64
-	Total                        int64
-	Currency                     string
+	Subtotal                     money.Amount
+	Total                        money.Amount
+	Currency                     money.Currency
 	Notes                        *string
 	ID                           uuid.UUID
 }

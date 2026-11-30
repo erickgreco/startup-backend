@@ -68,12 +68,7 @@ func (r *QuoteRepository) CreateQuote(ctx context.Context, quote *domain.QuotesM
 		return nil, fmt.Errorf("quotes_repo: create_quote: commit_transaction: %w", translateWriteError(err))
 	}
 
-	created, err := genToQuoteDomain(quoteRow, itemRows)
-	if err != nil {
-		return nil, fmt.Errorf("quotes_repo: create_quote: map_result: %w", fmt.Errorf("%w: %w", domain.ErrInternal, err))
-	}
-
-	return created, nil
+	return genToQuoteDomain(quoteRow, itemRows), nil
 }
 
 func (r *QuoteRepository) GetQuoteByID(ctx context.Context, id uuid.UUID) (*domain.QuotesModel, error) {
@@ -90,12 +85,7 @@ func (r *QuoteRepository) GetQuoteByID(ctx context.Context, id uuid.UUID) (*doma
 		return nil, fmt.Errorf("quotes_repo: get_quote_by_id: list_items: %w", translateReadError(err))
 	}
 
-	quote, err := genToQuoteDomain(quoteRow, itemRows)
-	if err != nil {
-		return nil, fmt.Errorf("quotes_repo: get_quote_by_id: map_result: %w", translateReadError(err))
-	}
-
-	return quote, nil
+	return genToQuoteDomain(quoteRow, itemRows), nil
 }
 
 func (r *QuoteRepository) UpdateQuote(ctx context.Context, quote *domain.QuotesModel) (*domain.QuotesModel, error) {
@@ -151,12 +141,7 @@ func (r *QuoteRepository) UpdateQuote(ctx context.Context, quote *domain.QuotesM
 		return nil, fmt.Errorf("quotes_repo: update_quote: commit_transaction: %w", translateWriteError(err))
 	}
 
-	updated, err := genToQuoteDomain(quoteRow, itemRows)
-	if err != nil {
-		return nil, fmt.Errorf("quotes_repo: update_quote: map_result: %w", fmt.Errorf("%w: %w", domain.ErrInternal, err))
-	}
-
-	return updated, nil
+	return genToQuoteDomain(quoteRow, itemRows), nil
 }
 
 func (r *QuoteRepository) DeleteQuote(ctx context.Context, id uuid.UUID) error {

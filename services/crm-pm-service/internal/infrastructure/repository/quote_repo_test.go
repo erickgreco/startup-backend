@@ -14,6 +14,7 @@ import (
 	"time"
 
 	"github.com/erickgreco/startup-backend/services/crm-pm-service/internal/domain"
+	"github.com/erickgreco/startup-backend/shared/money"
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/shopspring/decimal"
@@ -161,17 +162,6 @@ func newTestRepo(t *testing.T) (*QuoteRepository, context.Context) {
 	return NewQuotesRepository(testPool), ctx
 }
 
-func testCurrency(t *testing.T) domain.Currency {
-	t.Helper()
-
-	c, err := domain.ParseCurrency("MXN")
-	if err != nil {
-		t.Fatalf("ParseCurrency_failed: %v", err)
-	}
-
-	return c
-}
-
 // * Inserta un lead valido para poder probar el FK quotes.lead_id
 func seedLead(t *testing.T, ctx context.Context) uuid.UUID {
 	t.Helper()
@@ -211,8 +201,8 @@ func newTestQuote(t *testing.T) *domain.QuotesModel {
 			Description: "Desarrollo backend",
 			Quantity:    decimal.NewFromInt(2),
 			Unit:        "hora",
-			UnitPrice:   domain.FromCents(50000), // $500.00
-			SubTotal:    domain.FromCents(100000),
+			UnitPrice:   money.FromMinor(50000), // $500.00
+			SubTotal:    money.FromMinor(100000),
 			SortOrder:   0,
 			CreatedAt:   now,
 		},
@@ -222,8 +212,8 @@ func newTestQuote(t *testing.T) *domain.QuotesModel {
 			Description: "Diseno UI",
 			Quantity:    decimal.NewFromInt(1),
 			Unit:        "mockup",
-			UnitPrice:   domain.FromCents(25000), // $250.00
-			SubTotal:    domain.FromCents(25000),
+			UnitPrice:   money.FromMinor(25000), // $250.00
+			SubTotal:    money.FromMinor(25000),
 			SortOrder:   1,
 			CreatedAt:   now,
 		},
@@ -246,18 +236,18 @@ func newTestQuote(t *testing.T) *domain.QuotesModel {
 		PaymentMethod:                domain.PaymentUpfront,
 		Status:                       domain.QuoteStatusDraft,
 		CreatedAt:                    now,
-		Subtotal:                     domain.FromCents(125000),
-		Total:                        domain.FromCents(125000),
-		Currency:                     testCurrency(t),
+		Subtotal:                     money.FromMinor(125000),
+		Total:                        money.FromMinor(125000),
+		Currency:                     money.MXN,
 		Notes:                        new("Sin notas"),
 	}
 }
 
-func assertCents(t *testing.T, field string, got domain.Money, wantCents int64) {
+func assertCents(t *testing.T, field string, got money.Amount, wantCents int64) {
 	t.Helper()
 
-	if got.ToCents() != wantCents {
-		t.Errorf("Expected_%s: %v Got: %v", field, wantCents, got.ToCents())
+	if got.Minor() != wantCents {
+		t.Errorf("Expected_%s: %v Got: %v", field, wantCents, got.Minor())
 	}
 }
 
@@ -324,8 +314,8 @@ func TestCreateQuote(t *testing.T) {
 		if item.SortOrder != i {
 			t.Errorf("Expected_item_sort_order: %v Got: %v", i, item.SortOrder)
 		}
-		assertCents(t, "item_unit_price", item.UnitPrice, want.UnitPrice.ToCents())
-		assertCents(t, "item_subtotal", item.SubTotal, want.SubTotal.ToCents())
+		assertCents(t, "item_unit_price", item.UnitPrice, want.UnitPrice.Minor())
+		assertCents(t, "item_subtotal", item.SubTotal, want.SubTotal.Minor())
 	}
 }
 
@@ -356,8 +346,8 @@ func TestCreateQuote_WithoutItems(t *testing.T) {
 
 	quote := newTestQuote(t)
 	quote.Items = nil
-	quote.Subtotal = domain.FromCents(0)
-	quote.Total = domain.FromCents(0)
+	quote.Subtotal = money.FromMinor(0)
+	quote.Total = money.FromMinor(0)
 
 	result, err := repo.CreateQuote(ctx, quote)
 	if err != nil {
@@ -419,22 +409,22 @@ func TestCreateQuote_TableDriven(t *testing.T) {
 		{
 			name: "negative subtotal should fail",
 			mutate: func(_ *testing.T, _ context.Context, quote *domain.QuotesModel) {
-				quote.Subtotal = domain.FromCents(-1)
-				quote.Total = domain.FromCents(-1)
+				quote.Subtotal = money.FromMinor(-1)
+				quote.Total = money.FromMinor(-1)
 			},
 			wantErr: domain.ErrInvalidData,
 		},
 		{
 			name: "total lower than subtotal should fail",
 			mutate: func(_ *testing.T, _ context.Context, quote *domain.QuotesModel) {
-				quote.Total = domain.FromCents(quote.Subtotal.ToCents() - 1)
+				quote.Total = money.FromMinor(quote.Subtotal.Minor() - 1)
 			},
 			wantErr: domain.ErrInvalidData,
 		},
 		{
 			name: "item subtotal mismatch should fail",
 			mutate: func(_ *testing.T, _ context.Context, quote *domain.QuotesModel) {
-				quote.Items[0].SubTotal = domain.FromCents(1)
+				quote.Items[0].SubTotal = money.FromMinor(1)
 			},
 			wantErr: domain.ErrInvalidData,
 		},
@@ -511,7 +501,7 @@ func TestGetQuoteByID(t *testing.T) {
 		}
 	}
 
-	assertCents(t, "total", found.Total, quote.Total.ToCents())
+	assertCents(t, "total", found.Total, quote.Total.Minor())
 }
 
 func TestGetQuoteByID_NotFound(t *testing.T) {
@@ -539,8 +529,8 @@ func TestUpdateQuote(t *testing.T) {
 	updated.ProjectTitle = "Proyecto Actualizado"
 	updated.PaymentMethod = domain.PaymentMilestone
 	updated.Notes = new("Notas actualizadas")
-	updated.Subtotal = domain.FromCents(300000)
-	updated.Total = domain.FromCents(300000)
+	updated.Subtotal = money.FromMinor(300000)
+	updated.Total = money.FromMinor(300000)
 	updated.Items = []domain.QuoteItem{
 		{
 			ID:          uuid.New(),
@@ -548,8 +538,8 @@ func TestUpdateQuote(t *testing.T) {
 			Description: "Consultoria estrategica",
 			Quantity:    decimal.NewFromInt(3),
 			Unit:        "sesion",
-			UnitPrice:   domain.FromCents(100000),
-			SubTotal:    domain.FromCents(300000),
+			UnitPrice:   money.FromMinor(100000),
+			SubTotal:    money.FromMinor(300000),
 			CreatedAt:   time.Now().UTC().Truncate(time.Microsecond),
 		},
 	}

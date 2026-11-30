@@ -4,6 +4,7 @@ import (
 	"context"
 	"time"
 
+	"github.com/erickgreco/startup-backend/shared/money"
 	"github.com/google/uuid"
 )
 
@@ -31,7 +32,7 @@ type UserProfileModel struct {
 	BusinessName    *string
 	Industry        string
 	LogoURL         *string
-	DefaultCurrency Currency
+	DefaultCurrency money.Currency
 	Timezone        string
 	Language        string
 	WebsiteURL      *string

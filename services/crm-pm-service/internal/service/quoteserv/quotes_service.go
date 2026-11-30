@@ -8,6 +8,7 @@ import (
 	"github.com/erickgreco/startup-backend/services/crm-pm-service/internal/domain"
 	"github.com/erickgreco/startup-backend/shared/idgen"
 	"github.com/erickgreco/startup-backend/shared/logger"
+	"github.com/erickgreco/startup-backend/shared/money"
 	"github.com/google/uuid"
 )
 
@@ -33,26 +34,9 @@ func (s *QuoteService) CreateManualQuote(ctx context.Context, req *domain.QuoteR
 	}
 
 	quoteID := idgen.NewID()
-	items := make([]domain.QuoteItem, len(req.Items))
-	totalSubtotal := domain.ZeroMoney
-	itemCreation := time.Now()
-
-	for i, item := range req.Items {
-		subtotal := item.UnitPrice.Mul(item.Quantity)
-
-		items[i] = domain.QuoteItem{
-			ID:          idgen.NewID(),
-			QuoteID:     quoteID,
-			Description: item.Description,
-			Quantity:    item.Quantity,
-			Unit:        item.Unit,
-			UnitPrice:   item.UnitPrice,
-			SubTotal:    subtotal,
-			SortOrder:   i,
-			CreatedAt:   itemCreation,
-		}
-
-		totalSubtotal = totalSubtotal.Add(subtotal)
+	items, totalSubtotal, err := buildItems(quoteID, req.Items)
+	if err != nil {
+		return nil, fmt.Errorf("quote_service: create_manual_quote: %w", err)
 	}
 
 	quoteNumber := idgen.GenerateCode(quotePrefix, quoteID)
@@ -104,26 +88,9 @@ func (s *QuoteService) CreateQuoteFromLead(ctx context.Context, leadID uuid.UUID
 	}
 
 	quoteID := idgen.NewID()
-	quoteItems := make([]domain.QuoteItem, len(req.Items))
-	totalSubtotal := domain.ZeroMoney
-	itemCreation := time.Now()
-
-	for i, item := range req.Items {
-		subtotal := item.UnitPrice.Mul(item.Quantity)
-
-		quoteItems[i] = domain.QuoteItem{
-			ID:          idgen.NewID(),
-			QuoteID:     quoteID,
-			Description: item.Description,
-			Quantity:    item.Quantity,
-			Unit:        item.Unit,
-			UnitPrice:   item.UnitPrice,
-			SubTotal:    subtotal,
-			SortOrder:   i,
-			CreatedAt:   itemCreation,
-		}
-
-		totalSubtotal = totalSubtotal.Add(subtotal)
+	quoteItems, totalSubtotal, err := buildItems(quoteID, req.Items)
+	if err != nil {
+		return nil, fmt.Errorf("quote_service: create_quote: %w", err)
 	}
 
 	quoteNumber := idgen.GenerateCode(quotePrefix, quoteID)
@@ -183,26 +150,9 @@ func (s *QuoteService) UpdateQuote(ctx context.Context, quoteID uuid.UUID, req *
 		return nil, domain.ErrInvalidStatusForUpdate
 	}
 
-	items := make([]domain.QuoteItem, len(req.Items))
-	totalSubtotal := domain.ZeroMoney
-	itemCreation := time.Now()
-
-	for i, item := range req.Items {
-		subtotal := item.UnitPrice.Mul(item.Quantity)
-
-		items[i] = domain.QuoteItem{
-			ID:          idgen.NewID(),
-			QuoteID:     existing.ID,
-			Description: item.Description,
-			Quantity:    item.Quantity,
-			Unit:        item.Unit,
-			UnitPrice:   item.UnitPrice,
-			SubTotal:    subtotal,
-			SortOrder:   i,
-			CreatedAt:   itemCreation,
-		}
-
-		totalSubtotal = totalSubtotal.Add(subtotal)
+	items, totalSubtotal, err := buildItems(existing.ID, req.Items)
+	if err != nil {
+		return nil, fmt.Errorf("quote_service: update_quote: %w", err)
 	}
 
 	newQuote := &domain.QuotesModel{
@@ -251,4 +201,39 @@ func (s *QuoteService) DeleteQuote(ctx context.Context, id uuid.UUID) error {
 	}
 
 	return nil
+}
+
+// * Arma los items y suma sus subtotales
+// * Cada subtotal ya viene redondeado a centavos, la suma siempre coincide con las lineas
+func buildItems(quoteID uuid.UUID, reqItems []domain.ItemRequest) ([]domain.QuoteItem, money.Amount, error) {
+	items := make([]domain.QuoteItem, len(reqItems))
+	itemCreation := time.Now()
+
+	var total money.Amount
+
+	for i, item := range reqItems {
+		subtotal, err := item.UnitPrice.Mul(item.Quantity)
+		if err != nil {
+			return nil, money.Amount{}, fmt.Errorf("items[%d]: %w: %w", i, domain.ErrInvalidData, err)
+		}
+
+		total, err = total.Add(subtotal)
+		if err != nil {
+			return nil, money.Amount{}, fmt.Errorf("items[%d]: %w: %w", i, domain.ErrInvalidData, err)
+		}
+
+		items[i] = domain.QuoteItem{
+			ID:          idgen.NewID(),
+			QuoteID:     quoteID,
+			Description: item.Description,
+			Quantity:    item.Quantity,
+			Unit:        item.Unit,
+			UnitPrice:   item.UnitPrice,
+			SubTotal:    subtotal,
+			SortOrder:   i,
+			CreatedAt:   itemCreation,
+		}
+	}
+
+	return items, total, nil
 }

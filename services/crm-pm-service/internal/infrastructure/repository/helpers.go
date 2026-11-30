@@ -58,9 +58,9 @@ func quoteDomainToGen(quote *domain.QuotesModel) sqlgen.CreateQuoteParams {
 		PaymentMethod:                string(quote.PaymentMethod),
 		Status:                       string(quote.Status),
 		CreatedAt:                    quote.CreatedAt,
-		Subtotal:                     quote.Subtotal.ToCents(),
-		Total:                        quote.Total.ToCents(),
-		Currency:                     quote.Currency.String(),
+		Subtotal:                     quote.Subtotal,
+		Total:                        quote.Total,
+		Currency:                     quote.Currency,
 		Notes:                        quote.Notes,
 	}
 }
@@ -74,8 +74,8 @@ func quoteItemsDomainToGen(items []domain.QuoteItem) []sqlgen.CreateQuoteItemsPa
 			Description: item.Description,
 			Quantity:    item.Quantity,
 			Unit:        item.Unit,
-			UnitPrice:   item.UnitPrice.ToCents(),
-			Subtotal:    item.SubTotal.ToCents(),
+			UnitPrice:   item.UnitPrice,
+			Subtotal:    item.SubTotal,
 			SortOrder:   int32(i),
 			CreatedAt:   item.CreatedAt,
 		})
@@ -84,12 +84,7 @@ func quoteItemsDomainToGen(items []domain.QuoteItem) []sqlgen.CreateQuoteItemsPa
 	return params
 }
 
-func genToQuoteDomain(row sqlgen.Quote, items []sqlgen.QuoteItem) (*domain.QuotesModel, error) {
-	currency, err := domain.ParseCurrency(row.Currency)
-	if err != nil {
-		return nil, err
-	}
-
+func genToQuoteDomain(row sqlgen.Quote, items []sqlgen.QuoteItem) *domain.QuotesModel {
 	return &domain.QuotesModel{
 		ID:                           row.ID,
 		LeadID:                       row.LeadID,
@@ -110,12 +105,12 @@ func genToQuoteDomain(row sqlgen.Quote, items []sqlgen.QuoteItem) (*domain.Quote
 		SentAt:                       row.SentAt,
 		AcceptedAt:                   row.AcceptedAt,
 		RejectedAt:                   row.RejectedAt,
-		Subtotal:                     domain.FromCents(row.Subtotal),
-		Total:                        domain.FromCents(row.Total),
-		Currency:                     currency,
+		Subtotal:                     row.Subtotal,
+		Total:                        row.Total,
+		Currency:                     row.Currency,
 		Notes:                        row.Notes,
 		UpdatedAt:                    row.UpdatedAt,
-	}, nil
+	}
 }
 
 func genItemsToDomain(rows []sqlgen.QuoteItem) []domain.QuoteItem {
@@ -127,8 +122,8 @@ func genItemsToDomain(rows []sqlgen.QuoteItem) []domain.QuoteItem {
 			Description: row.Description,
 			Quantity:    row.Quantity,
 			Unit:        row.Unit,
-			UnitPrice:   domain.FromCents(row.UnitPrice),
-			SubTotal:    domain.FromCents(row.Subtotal),
+			UnitPrice:   row.UnitPrice,
+			SubTotal:    row.Subtotal,
 			SortOrder:   int(row.SortOrder),
 			CreatedAt:   row.CreatedAt,
 			UpdatedAt:   row.UpdatedAt,
@@ -150,9 +145,9 @@ func quoteDomainToGenUpdate(quote *domain.QuotesModel) sqlgen.UpdateQuoteParams 
 		ProjectEstimatedDurationDays: int32(quote.ProjectEstimatedDurationDays),
 		FunctionalityExample:         quote.FunctionalityExample,
 		PaymentMethod:                string(quote.PaymentMethod),
-		Subtotal:                     quote.Subtotal.ToCents(),
-		Total:                        quote.Total.ToCents(),
-		Currency:                     quote.Currency.String(),
+		Subtotal:                     quote.Subtotal,
+		Total:                        quote.Total,
+		Currency:                     quote.Currency,
 		Notes:                        quote.Notes,
 		ID:                           quote.ID,
 	}
@@ -169,7 +164,7 @@ func userProfileDomainToGen(up *domain.UserProfileModel) sqlgen.CreateUserProfil
 		BusinessName:    up.BusinessName,
 		Industry:        up.Industry,
 		LogoUrl:         up.LogoURL,
-		DefaultCurrency: up.DefaultCurrency.String(),
+		DefaultCurrency: up.DefaultCurrency,
 		Timezone:        up.Timezone,
 		Language:        up.Language,
 		WebsiteUrl:      up.WebsiteURL,
@@ -177,12 +172,7 @@ func userProfileDomainToGen(up *domain.UserProfileModel) sqlgen.CreateUserProfil
 	}
 }
 
-func genToUserProfileDomain(row sqlgen.UserProfile) (*domain.UserProfileModel, error) {
-	currency, err := domain.ParseCurrency(row.DefaultCurrency)
-	if err != nil {
-		return nil, err
-	}
-
+func genToUserProfileDomain(row sqlgen.UserProfile) *domain.UserProfileModel {
 	return &domain.UserProfileModel{
 		ID:              row.ID,
 		FirstName:       row.FirstName,
@@ -193,11 +183,11 @@ func genToUserProfileDomain(row sqlgen.UserProfile) (*domain.UserProfileModel, e
 		BusinessName:    row.BusinessName,
 		Industry:        row.Industry,
 		LogoURL:         row.LogoUrl,
-		DefaultCurrency: currency,
+		DefaultCurrency: row.DefaultCurrency,
 		Timezone:        row.Timezone,
 		Language:        row.Language,
 		WebsiteURL:      row.WebsiteUrl,
 		CreatedAt:       row.CreatedAt,
 		UpdatedAt:       row.UpdatedAt,
-	}, nil
+	}
 }

@@ -3,6 +3,7 @@ package domain
 import (
 	"time"
 
+	"github.com/erickgreco/startup-backend/shared/money"
 	"github.com/google/uuid"
 	"github.com/shopspring/decimal"
 )
@@ -48,8 +49,8 @@ type QuoteItem struct {
 	Description string
 	Quantity    decimal.Decimal
 	Unit        string // * hora, mockup, proyecto, etc
-	UnitPrice   Money
-	SubTotal    Money
+	UnitPrice   money.Amount
+	SubTotal    money.Amount
 	SortOrder   int
 	CreatedAt   time.Time
 	UpdatedAt   time.Time
@@ -59,5 +60,5 @@ type ItemRequest struct {
 	Description string
 	Quantity    decimal.Decimal
 	Unit        string
-	UnitPrice   Money
+	UnitPrice   money.Amount
 }

@@ -7,6 +7,7 @@ import (
 	"time"
 
 	"github.com/erickgreco/startup-backend/services/crm-pm-service/internal/domain"
+	"github.com/erickgreco/startup-backend/shared/money"
 	"github.com/shopspring/decimal"
 )
 
@@ -19,10 +20,6 @@ func TestRenderQuotePDF(t *testing.T) {
 	resume := "Sistema construido en Go con PostgreSQL, API REST y panel en React"
 	duration := int32(90)
 	funcExample := "Ejemplo de funcionalidad va aqui"
-	cur, err := domain.ParseCurrency("MXN")
-	if err != nil {
-		t.Fatal(err)
-	}
 
 	up := &domain.UserProfileModel{
 		FirstName:    "Erick",
@@ -49,30 +46,30 @@ func TestRenderQuotePDF(t *testing.T) {
 				Description: "Diseno UI/UX del dashboard",
 				Quantity:    decimal.NewFromInt(1),
 				Unit:        "Proyecto",
-				UnitPrice:   domain.FromCents(1500000),
-				SubTotal:    domain.FromCents(1500000),
+				UnitPrice:   money.FromMinor(1500000),
+				SubTotal:    money.FromMinor(1500000),
 			},
 			{
 				Description: "Desarrollo backend API REST",
 				Quantity:    decimal.NewFromInt(120),
 				Unit:        "Horas",
-				UnitPrice:   domain.FromCents(15000),
-				SubTotal:    domain.FromCents(1800000),
+				UnitPrice:   money.FromMinor(15000),
+				SubTotal:    money.FromMinor(1800000),
 			},
 			{
 				Description: "Integracion con pasarela de pagos",
 				Quantity:    decimal.NewFromInt(1),
 				Unit:        "Modulo",
-				UnitPrice:   domain.FromCents(1200000),
-				SubTotal:    domain.FromCents(1200000),
+				UnitPrice:   money.FromMinor(1200000),
+				SubTotal:    money.FromMinor(1200000),
 			},
 		},
 		PaymentMethod: domain.PaymentMilestone,
-		Currency:      cur,
+		Currency:      money.MXN,
 		CreatedAt:     now,
 		ValidUntil:    &validUntil,
-		Subtotal:      domain.FromCents(4500000),
-		Total:         domain.FromCents(4500000),
+		Subtotal:      money.FromMinor(4500000),
+		Total:         money.FromMinor(4500000),
 	}
 
 	pdf, err := RenderQuotePDF(q, up)

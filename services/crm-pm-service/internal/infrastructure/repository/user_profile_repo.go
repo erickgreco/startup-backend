@@ -28,10 +28,5 @@ func (r *UserProfileRepository) CreateUserProfile(ctx context.Context, up *domai
 		return nil, fmt.Errorf("user_profile_repo: create_user_profile: %w", translateWriteError(err))
 	}
 
-	created, err := genToUserProfileDomain(row)
-	if err != nil {
-		return nil, fmt.Errorf("user_profile_repo: create_user_profile: map_result: %w", fmt.Errorf("%w: %w", domain.ErrInternal, err))
-	}
-
-	return created, nil
+	return genToUserProfileDomain(row), nil
 }

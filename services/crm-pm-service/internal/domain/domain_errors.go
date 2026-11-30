@@ -16,7 +16,7 @@ var (
 	ErrPaymethodRequired      = errors.New("payment_method_is_required")
 	ErrInvalidQuoteItem       = errors.New("invalid_quote_item")
 	ErrInvalidDuration        = errors.New("invalid_duration_days")
-	ErrInvalidUnitPrice       = errors.New("unit_price_cannot_have_more_than_2_decimals")
+	ErrInvalidUnitPrice       = errors.New("invalid_unit_price")
 	ErrInternal               = errors.New("internal_error")
 	ErrMissingClientData      = errors.New("missing_required_client_data")
 	ErrMissingProjectData     = errors.New("missing_required_project_data")
