@@ -4,6 +4,7 @@ import (
 	"fmt"
 
 	"github.com/erickgreco/startup-backend/services/crm-pm-service/internal/domain"
+	"github.com/erickgreco/startup-backend/shared/money"
 	"github.com/shopspring/decimal"
 )
 
@@ -24,9 +25,9 @@ type CreateQuoteRequest struct {
 }
 
 func (r CreateQuoteRequest) ToDomain() (*domain.QuoteRequest, error) {
-	cur, err := domain.ParseCurrency(r.Currency)
+	cur, err := money.ParseCurrency(r.Currency)
 	if err != nil {
-		return nil, fmt.Errorf("dto: invalid_currency: %w", err)
+		return nil, fmt.Errorf("dto: %w: %w", domain.ErrInvalidCurrency, err)
 	}
 
 	payMethod := domain.PayMethod(r.PaymentMethod)
@@ -74,9 +75,9 @@ func (i ItemRequest) itemToDomain() (*domain.ItemRequest, error) {
 		return nil, fmt.Errorf("dto: invalid_quantity: %q: %w", i.Quantity, err)
 	}
 
-	price, err := domain.ParseMoney(i.UnitPrice)
+	price, err := money.ParseAmount(i.UnitPrice)
 	if err != nil {
-		return nil, fmt.Errorf("dto: invalid_unit_price: %w", err)
+		return nil, fmt.Errorf("dto: %w: %w", domain.ErrInvalidUnitPrice, err)
 	}
 
 	return &domain.ItemRequest{

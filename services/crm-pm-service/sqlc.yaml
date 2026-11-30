@@ -19,6 +19,18 @@ sql:
           initialisms: ["id"]
           query_parameter_limit: 2
           overrides:
+            - column: "quotes.subtotal"
+              go_type: { import: "github.com/erickgreco/startup-backend/shared/money", type: "Amount" }
+            - column: "quotes.total"
+              go_type: { import: "github.com/erickgreco/startup-backend/shared/money", type: "Amount" }
+            - column: "quotes.currency"
+              go_type: { import: "github.com/erickgreco/startup-backend/shared/money", type: "Currency" }
+            - column: "quote_items.unit_price"
+              go_type: { import: "github.com/erickgreco/startup-backend/shared/money", type: "Amount" }
+            - column: "quote_items.subtotal"
+              go_type: { import: "github.com/erickgreco/startup-backend/shared/money", type: "Amount" }
+            - column: "user_profile.default_currency"
+              go_type: { import: "github.com/erickgreco/startup-backend/shared/money", type: "Currency" }
             - db_type: "uuid"
               go_type: { import: "github.com/google/uuid", type: "UUID" }
             - db_type: "uuid"

@@ -132,7 +132,7 @@ services/crm-pm-service/
 
 | Capa | Puede importar | NO puede importar | Por qué |
 |------|----------------|-------------------|---------|
-| `domain` | nada externo (solo stdlib, uuid, time) | `service`, `repository`, `http`, gin, pgx | es el núcleo; si depende de algo externo, deja de ser el centro |
+| `domain` | nada externo (solo stdlib, uuid, time, decimal y `shared/money`) | `service`, `repository`, `http`, gin, pgx | es el núcleo; si depende de algo externo, deja de ser el centro |
 | `repository` | `domain` | `service`, `handler`, `router` | solo traduce `domain.LeadsModel` ↔ filas de SQL |
 | `service` | `domain` (interfaces) | `repository` (struct concreto), `handler` | recibe `domain.LeadRepository`, nunca `*repository.LeadsRepository` |
 | `handler` | `domain` (interfaces), `dto` | `service` (paquete concreto), `repository` | recibe `domain.LeadService`, nunca `*service.LeadsService` |

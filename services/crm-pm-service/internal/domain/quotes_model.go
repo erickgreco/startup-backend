@@ -4,6 +4,7 @@ import (
 	"context"
 	"time"
 
+	"github.com/erickgreco/startup-backend/shared/money"
 	"github.com/google/uuid"
 )
 
@@ -19,7 +20,7 @@ type QuoteRequest struct {
 	FunctionalityExample         *string
 	Items                        []ItemRequest
 	PaymentMethod                PayMethod
-	Currency                     Currency // TODO: trabajar con location una vez se implemente middleware
+	Currency                     money.Currency // TODO: trabajar con location una vez se implemente middleware
 	Notes                        *string
 }
 
@@ -44,9 +45,9 @@ type QuotesModel struct {
 	SentAt                       *time.Time
 	AcceptedAt                   *time.Time
 	RejectedAt                   *time.Time
-	Subtotal                     Money
-	Total                        Money
-	Currency                     Currency
+	Subtotal                     money.Amount
+	Total                        money.Amount
+	Currency                     money.Currency
 	Notes                        *string
 	UpdatedAt                    time.Time
 }

@@ -7,6 +7,7 @@ import (
 	"github.com/erickgreco/startup-backend/services/crm-pm-service/assets/fonts"
 	"github.com/erickgreco/startup-backend/services/crm-pm-service/internal/domain"
 	"github.com/erickgreco/startup-backend/services/crm-pm-service/internal/infrastructure/projdocument"
+	"github.com/erickgreco/startup-backend/shared/money"
 	"github.com/gpdf-dev/gpdf"
 	"github.com/gpdf-dev/gpdf/document"
 	"github.com/gpdf-dev/gpdf/pdf"
@@ -312,7 +313,7 @@ func labeledParagraph(c *template.ColBuilder, label, text string) {
 }
 
 // moneyText formatea "MXN 15,000.00"
-func moneyText(cur string, m domain.Money) string {
+func moneyText(cur string, m money.Amount) string {
 	s := m.String()
 	sign := ""
 	if strings.HasPrefix(s, "-") {

@@ -7,6 +7,7 @@ import (
 
 	"github.com/erickgreco/startup-backend/services/crm-pm-service/internal/domain"
 	"github.com/erickgreco/startup-backend/shared/idgen"
+	"github.com/erickgreco/startup-backend/shared/money"
 )
 
 type UserProfileService struct {
@@ -36,9 +37,9 @@ func (s *UserProfileService) CreateUserProfile(ctx context.Context, req *domain.
 		return nil, fmt.Errorf("user_service: create_user_profile: %w", err)
 	}
 
-	cur, err := domain.ParseCurrency(req.DefaultCurrency)
+	cur, err := money.ParseCurrency(req.DefaultCurrency)
 	if err != nil {
-		return nil, fmt.Errorf("user_service: create_user_profile: %w", err)
+		return nil, fmt.Errorf("user_service: create_user_profile: %w: %w", domain.ErrInvalidCurrency, err)
 	}
 
 	timeZone, err := time.LoadLocation("Local")

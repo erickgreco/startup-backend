@@ -10,6 +10,7 @@ import (
 	"errors"
 	"time"
 
+	"github.com/erickgreco/startup-backend/shared/money"
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5"
 	"github.com/shopspring/decimal"
@@ -41,8 +42,8 @@ type CreateQuoteItemsParams struct {
 	Description string
 	Quantity    decimal.Decimal
 	Unit        string
-	UnitPrice   int64
-	Subtotal    int64
+	UnitPrice   money.Amount
+	Subtotal    money.Amount
 	SortOrder   int32
 	CreatedAt   time.Time
 }

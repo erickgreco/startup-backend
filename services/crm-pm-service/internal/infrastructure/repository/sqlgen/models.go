@@ -7,6 +7,7 @@ package sqlgen
 import (
 	"time"
 
+	"github.com/erickgreco/startup-backend/shared/money"
 	"github.com/google/uuid"
 	"github.com/shopspring/decimal"
 )
@@ -46,9 +47,9 @@ type Quote struct {
 	SentAt                       *time.Time
 	AcceptedAt                   *time.Time
 	RejectedAt                   *time.Time
-	Subtotal                     int64
-	Total                        int64
-	Currency                     string
+	Subtotal                     money.Amount
+	Total                        money.Amount
+	Currency                     money.Currency
 	Notes                        *string
 	UpdatedAt                    time.Time
 }
@@ -58,9 +59,9 @@ type QuoteItem struct {
 	QuoteID     uuid.UUID
 	Description string
 	Quantity    decimal.Decimal
-	UnitPrice   int64
+	UnitPrice   money.Amount
 	Unit        string
-	Subtotal    int64
+	Subtotal    money.Amount
 	SortOrder   int32
 	CreatedAt   time.Time
 	UpdatedAt   time.Time
@@ -76,7 +77,7 @@ type UserProfile struct {
 	BusinessName    *string
 	Industry        string
 	LogoUrl         *string
-	DefaultCurrency string
+	DefaultCurrency money.Currency
 	Timezone        string
 	Language        string
 	WebsiteUrl      *string
