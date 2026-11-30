@@ -15,6 +15,7 @@ http:
         "client_phone_number": "5512345678",
         "project_title": "Test",
         "project_description": "Proyecto de prueba",
+        "project_resume": "Resumen de prueba",
         "project_estimated_duration_days": 30,
         "items": [
           {
@@ -42,6 +43,7 @@ http:
             "unit_price": "650.00"
           }
         ],
+        "functionality_example": "Ejemplo de prueba",
         "payment_method": "upfront",
         "currency": "MXN",
         "notes": "nota de prueba"
