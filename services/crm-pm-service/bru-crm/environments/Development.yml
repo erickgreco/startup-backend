@@ -5,8 +5,8 @@ variables:
   - name: healthURL
     value: http://localhost:8081/health
   - name: lead_id
-    value: 01a13187-0262-7280-8713-a35316e21fc8
+    value: 01a22dab-0e50-75d6-918c-fd533fd6ea35
   - name: quote_id
-    value: 01a13189-e857-70a3-a16e-a9407e0d7277
+    value: 01a22dab-1ae9-7eb5-8b79-6c8fdd50cfee
   - name: email
     value: carlos2@techstartup.mx
