@@ -70,8 +70,8 @@ func TestBuildItems(t *testing.T) {
 			items, total, err := buildItems(quoteID, tt.items)
 
 			if tt.wantErr != nil {
-				if !errors.Is(err, tt.wantErr) || !errors.Is(err, domain.ErrInvalidData) {
-					t.Fatalf("Expected_errors: %v, %v Got: %v", domain.ErrInvalidData, tt.wantErr, err)
+				if !errors.Is(err, tt.wantErr) || !errors.Is(err, domain.ErrAmountOutOfRange) {
+					t.Fatalf("Expected_errors: %v, %v Got: %v", domain.ErrAmountOutOfRange, tt.wantErr, err)
 				}
 				return
 			}

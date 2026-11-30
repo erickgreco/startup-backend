@@ -393,6 +393,13 @@ func TestCreateQuote_TableDriven(t *testing.T) {
 			wantErr: domain.ErrInvalidData,
 		},
 		{
+			name: "client phone too long should fail",
+			mutate: func(_ *testing.T, _ context.Context, quote *domain.QuotesModel) {
+				quote.ClientPhone = strings.Repeat("5", 21)
+			},
+			wantErr: domain.ErrInvalidData,
+		},
+		{
 			name: "invalid payment method should fail",
 			mutate: func(_ *testing.T, _ context.Context, quote *domain.QuotesModel) {
 				quote.PaymentMethod = domain.PayMethod("bitcoin")
@@ -508,8 +515,8 @@ func TestGetQuoteByID_NotFound(t *testing.T) {
 	repo, ctx := newTestRepo(t)
 
 	_, err := repo.GetQuoteByID(ctx, uuid.New())
-	if !errors.Is(err, domain.ErrNotFound) {
-		t.Errorf("Expected_error: %v Got: %v", domain.ErrNotFound, err)
+	if !errors.Is(err, domain.ErrQuoteNotFound) {
+		t.Errorf("Expected_error: %v Got: %v", domain.ErrQuoteNotFound, err)
 	}
 }
 
@@ -592,8 +599,8 @@ func TestUpdateQuote_NotFound(t *testing.T) {
 	quote := newTestQuote(t)
 
 	_, err := repo.UpdateQuote(ctx, quote)
-	if !errors.Is(err, domain.ErrNotFound) {
-		t.Errorf("Expected_error: %v Got: %v", domain.ErrNotFound, err)
+	if !errors.Is(err, domain.ErrQuoteNotFound) {
+		t.Errorf("Expected_error: %v Got: %v", domain.ErrQuoteNotFound, err)
 	}
 }
 
@@ -610,7 +617,7 @@ func TestUpdateQuote_NonDraftStatus(t *testing.T) {
 	quote.ClientName = "No deberia actualizarse"
 
 	_, err := repo.UpdateQuote(ctx, quote)
-	if !errors.Is(err, domain.ErrNotFound) {
-		t.Errorf("Expected_error: %v Got: %v", domain.ErrNotFound, err)
+	if !errors.Is(err, domain.ErrQuoteNotFound) {
+		t.Errorf("Expected_error: %v Got: %v", domain.ErrQuoteNotFound, err)
 	}
 }

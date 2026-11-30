@@ -1,9 +1,10 @@
 package handler
 
 import (
+	"fmt"
+
 	"github.com/erickgreco/startup-backend/services/crm-pm-service/internal/domain"
 	"github.com/erickgreco/startup-backend/services/crm-pm-service/internal/infrastructure/http/dto"
-	"github.com/erickgreco/startup-backend/shared/logger"
 	"github.com/erickgreco/startup-backend/shared/response"
 	"github.com/gin-gonic/gin"
 )
@@ -22,14 +23,13 @@ func (h *UserProfileHandler) Create(c *gin.Context) {
 	var req dto.UserProfileRequest
 
 	if err := c.ShouldBindJSON(&req); err != nil {
-		logger.Error("user_profile_handler", err)
-		response.BadRequest(c, ErrInvalidReqBody)
+		respondError(c, "failed_to_create_user_profile", fmt.Errorf("%w: %w", errInvalidReqBody, err))
 		return
 	}
 
 	created, err := h.service.CreateUserProfile(c.Request.Context(), req.ToDomain())
 	if err != nil {
-		mapDomainError(c, "failed_to_create_user_profile", err)
+		respondError(c, "failed_to_create_user_profile", err)
 		return
 	}
 

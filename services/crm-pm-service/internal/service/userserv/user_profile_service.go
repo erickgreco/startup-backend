@@ -48,7 +48,7 @@ func (s *UserProfileService) CreateUserProfile(ctx context.Context, req *domain.
 	}
 
 	if !isValidLanguage(req.Language) {
-		return nil, fmt.Errorf("user_service: create_user:profile: %w", domain.ErrInvalidLanguage)
+		return nil, fmt.Errorf("user_service: create_user_profile: %w", domain.ErrInvalidLanguage)
 	}
 
 	now := time.Now()

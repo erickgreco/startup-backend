@@ -62,3 +62,22 @@ type ItemRequest struct {
 	Unit        string
 	UnitPrice   money.Amount
 }
+
+// * Limites de quote_items.quantity: DECIMAL(10, 2)
+const (
+	maxQuantityDecimals  = 2
+	maxQuantityIntDigits = 8
+)
+
+var maxQuantity = decimal.New(99_999_999_99, -maxQuantityDecimals)
+
+// * Mayor a 0, maximo 2 decimales y 99,999,999.99
+func IsValidQuantity(q decimal.Decimal) bool {
+	// * El exponente se revisa antes de comparar, uno enorme (1e100000000) ocuparia la CPU
+	exp := q.Exponent()
+	if exp < -maxQuantityDecimals || exp > maxQuantityIntDigits {
+		return false
+	}
+
+	return q.IsPositive() && q.LessThanOrEqual(maxQuantity)
+}

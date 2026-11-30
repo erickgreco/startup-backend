@@ -1,9 +1,10 @@
 package handler
 
 import (
+	"fmt"
+
 	"github.com/erickgreco/startup-backend/services/crm-pm-service/internal/domain"
 	"github.com/erickgreco/startup-backend/services/crm-pm-service/internal/infrastructure/http/dto"
-	"github.com/erickgreco/startup-backend/shared/logger"
 	"github.com/erickgreco/startup-backend/shared/response"
 	"github.com/gin-gonic/gin"
 	"github.com/google/uuid"
@@ -25,20 +26,19 @@ func (h *QuotesHandler) ManualCreate(c *gin.Context) {
 	var req dto.CreateQuoteRequest
 
 	if err := c.ShouldBindJSON(&req); err != nil {
-		logger.Error("quote_handler_err", err)
-		response.BadRequest(c, ErrInvalidReqBody)
+		respondError(c, "failed_to_create_quote", fmt.Errorf("%w: %w", errInvalidReqBody, err))
 		return
 	}
 
 	quoteReq, err := req.ToDomain()
 	if err != nil {
-		response.BadRequest(c, err)
+		respondError(c, "failed_to_create_quote", err)
 		return
 	}
 
 	created, err := h.service.CreateManualQuote(c.Request.Context(), quoteReq)
 	if err != nil {
-		mapDomainError(c, "failed_to_create_quote", err)
+		respondError(c, "failed_to_create_quote", err)
 		return
 	}
 
@@ -51,25 +51,24 @@ func (h *QuotesHandler) CreateFromLead(c *gin.Context) {
 	idParam := c.Param("leadID")
 	id, err := uuid.Parse(idParam)
 	if err != nil {
-		response.BadRequest(c, ErrInvalidLeadID)
+		respondError(c, "failed_to_create_quote", fmt.Errorf("%w: %w", errInvalidLeadID, err))
 		return
 	}
 
 	if err := c.ShouldBindJSON(&req); err != nil {
-		logger.Error("quote_handler_err", err)
-		response.BadRequest(c, ErrInvalidReqBody)
+		respondError(c, "failed_to_create_quote", fmt.Errorf("%w: %w", errInvalidReqBody, err))
 		return
 	}
 
 	quoteReq, err := req.ToDomain()
 	if err != nil {
-		response.BadRequest(c, err)
+		respondError(c, "failed_to_create_quote", err)
 		return
 	}
 
 	quote, err := h.service.CreateQuoteFromLead(c.Request.Context(), id, quoteReq)
 	if err != nil {
-		mapDomainError(c, "failed_to_create_quote", err)
+		respondError(c, "failed_to_create_quote", err)
 		return
 	}
 
@@ -80,13 +79,13 @@ func (h *QuotesHandler) GetByID(c *gin.Context) {
 	idParam := c.Param("id")
 	id, err := uuid.Parse(idParam)
 	if err != nil {
-		response.BadRequest(c, ErrInvalidQuoteID)
+		respondError(c, "failed_to_get_quote_by_id", fmt.Errorf("%w: %w", errInvalidQuoteID, err))
 		return
 	}
 
 	quote, err := h.service.GetQuoteByID(c.Request.Context(), id)
 	if err != nil {
-		mapDomainError(c, "failed_to_get_quote_by_id", err)
+		respondError(c, "failed_to_get_quote_by_id", err)
 		return
 	}
 
@@ -99,25 +98,24 @@ func (h *QuotesHandler) UpdateDraft(c *gin.Context) {
 	idParam := c.Param("id")
 	id, err := uuid.Parse(idParam)
 	if err != nil {
-		response.BadRequest(c, ErrInvalidQuoteID)
+		respondError(c, "failed_to_update_quote", fmt.Errorf("%w: %w", errInvalidQuoteID, err))
 		return
 	}
 
 	if err := c.ShouldBindJSON(&req); err != nil {
-		logger.Error("quote_handler_err", err)
-		response.BadRequest(c, ErrInvalidReqBody)
+		respondError(c, "failed_to_update_quote", fmt.Errorf("%w: %w", errInvalidReqBody, err))
 		return
 	}
 
 	quoteReq, err := req.ToDomain()
 	if err != nil {
-		response.BadRequest(c, err)
+		respondError(c, "failed_to_update_quote", err)
 		return
 	}
 
 	updated, err := h.service.UpdateQuote(c.Request.Context(), id, quoteReq)
 	if err != nil {
-		mapDomainError(c, "failed_to_update_quote", err)
+		respondError(c, "failed_to_update_quote", err)
 		return
 	}
 
@@ -128,12 +126,12 @@ func (h *QuotesHandler) Delete(c *gin.Context) {
 	idParam := c.Param("id")
 	id, err := uuid.Parse(idParam)
 	if err != nil {
-		response.BadRequest(c, ErrInvalidQuoteID)
+		respondError(c, "failed_to_delete_quote", fmt.Errorf("%w: %w", errInvalidQuoteID, err))
 		return
 	}
 
 	if err := h.service.DeleteQuote(c.Request.Context(), id); err != nil {
-		mapDomainError(c, "failed_to_delete_lead", err)
+		respondError(c, "failed_to_delete_quote", err)
 		return
 	}
 
