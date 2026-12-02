@@ -36,7 +36,7 @@ linters:
     - durationcheck
     - reassign
     - predeclared
-    - recvcheck ## ! Checar que no marque error en Marshal/Unmarshal de Money y Currency
+    - recvcheck
     - unconvert
     - unparam
     # Complexity and modernization
@@ -62,6 +62,8 @@ linters:
         - '.+/internal/infrastructure/repository/sqlgen\..+'
         - '.+/internal/infrastructure/http/dto\..+'
 
+    # * Arquitectura hexagonal: cada capa depende de las interfaces de domain, nunca de otra capa
+    # * Los pkg son prefijos: ".../internal/infrastructure" cubre repository, http, projdocument, etc
     depguard:
       rules:
         domain:
@@ -70,35 +72,69 @@ linters:
             - "**/internal/domain/**"
             - "!$test"
           deny:
+            - pkg: github.com/erickgreco/startup-backend/services/crm-pm-service/internal/service
+              desc: domain is the core, it does not depend on services
+            - pkg: github.com/erickgreco/startup-backend/services/crm-pm-service/internal/infrastructure
+              desc: domain is the core, it does not depend on adapters
             - pkg: github.com/gin-gonic/gin
               desc: domain does not import HTTP
             - pkg: github.com/jackc/pgx
               desc: domain does not import DB
             - pkg: github.com/spf13/viper
               desc: config entrypoint is config.go not domain
-        http:
-          list-mode: lax
-          files:
-            - "**/internal/infrastructure/http/**"
-            - "!**/server.go"
-            - "!$test"
-          deny: 
-            - pkg: github.com/erickgreco/startup-backend/services/crm-pm-service/internal/infrastructure/repository
-              desc: handler depends on service interface from domain not from repository
-            - pkg: github.com/jackc/pgx
-              desc: handler does not communicate with DB
         service-no-adapters:
           list-mode: lax
           files:
             - "**/internal/service/**"
             - "!$test"
           deny:
-            - pkg: github.com/erickgreco/startup-backend/services/crm-pm-service/internal/infrastructure/repository
-              desc: services depends on repository interface from domain not from repository
+            - pkg: github.com/erickgreco/startup-backend/services/crm-pm-service/internal/infrastructure
+              desc: service depends on interfaces from domain, never on adapters
             - pkg: github.com/gpdf-dev/gpdf
               desc: service uses the renderer through an interface, never gpdf directly
             - pkg: github.com/gin-gonic/gin
               desc: service does not import HTTP
+            - pkg: github.com/jackc/pgx
+              desc: service does not communicate with DB
+        http:
+          list-mode: lax
+          files:
+            - "**/internal/infrastructure/http/**"
+            - "!$test"
+          deny:
+            - pkg: github.com/erickgreco/startup-backend/services/crm-pm-service/internal/service
+              desc: handler depends on service interface from domain, not on the implementation
+            - pkg: github.com/erickgreco/startup-backend/services/crm-pm-service/internal/infrastructure/repository
+              desc: handler depends on repository interface from domain not from repository
+            - pkg: github.com/jackc/pgx
+              desc: handler does not communicate with DB
+        router:
+          list-mode: lax
+          files:
+            - "**/internal/infrastructure/http/router/**"
+            - "!$test"
+          deny:
+            - pkg: github.com/erickgreco/startup-backend/services/crm-pm-service/internal/domain
+              desc: router only wires routes, handlers and middleware
+        repository:
+          list-mode: lax
+          files:
+            - "**/internal/infrastructure/repository/**"
+            - "!$test"
+          deny:
+            - pkg: github.com/erickgreco/startup-backend/services/crm-pm-service/internal/service
+              desc: repository implements interfaces from domain, it does not call services
+            - pkg: github.com/erickgreco/startup-backend/services/crm-pm-service/internal/infrastructure/http
+              desc: repository does not know HTTP
+            - pkg: github.com/gin-gonic/gin
+              desc: repository does not import HTTP
+        shared:
+          list-mode: lax
+          files:
+            - "**/shared/**"
+          deny:
+            - pkg: github.com/erickgreco/startup-backend/services
+              desc: shared is used by every service, it never depends on one
 
     forbidigo:
       forbid:
@@ -136,14 +172,21 @@ linters:
 
     recvcheck:
       exclusions:
-        - "Currency.Scan"
+        - "*.Scan"
 
-    # ! As per documentation it must report many false positives
+    # * Tambien revisa funciones exportadas. Si la firma la impone una interfaz (driver.Valuer)
+    # * o el valor repetido es intencional, se silencia con //nolint:unparam // <razon>
     unparam:
       check-exported: true
 
+    govet:
+      enable-all: true
+      disable:
+        # Reordena campos para ahorrar memoria, rompe el orden logico de los modelos
+        - fieldalignment
+
     dupl:
-      threshold: 150 # TODO: adjust after firts run
+      threshold: 100
 
     cyclop:
       max-complexity: 15
@@ -158,11 +201,19 @@ linters:
 
   exclusions:
     rules:
+      # exhaustruct_v5 solo donde se mapea entre capas y donde domain construye sus modelos.
+      # En service es valido omitir campos que llena la db (UpdatedAt, SentAt, etc)
+      - path-except: internal/(domain|infrastructure/(repository|http/dto))/
+        linters:
+          - exhaustruct_v5
       - path: _test\.go
         linters:
           - wrapcheck
           - exhaustruct_v5
           - dupl
       - path: (^|/)config\.go$
+        linters:
+          - forbidigo
+      - path: ^tools/
         linters:
           - forbidigo

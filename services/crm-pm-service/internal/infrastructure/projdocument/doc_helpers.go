@@ -67,7 +67,7 @@ func ProjectLabels(lang string) (section, desc, resume, duration string) {
 	}
 }
 
-func ItemHeaders(lang string) (desc, qty, unit, price, subtotal string) {
+func ItemHeaders(lang string) (desc, qty, unit, price, subtotal string) { //nolint:unparam // "Subtotal" es igual en es y en; otro idioma puede cambiarlo
 	switch lang {
 	case "es":
 		return "Descripción", "Cantidad", "Unidad", "Precio unitario", "Subtotal"
@@ -76,7 +76,7 @@ func ItemHeaders(lang string) (desc, qty, unit, price, subtotal string) {
 	}
 }
 
-func TotalLabels(lang string) (subtotal, total string) {
+func TotalLabels(lang string) (subtotal, total string) { //nolint:unparam // "Subtotal" es igual en es y en; otro idioma puede cambiarlo
 	switch lang {
 	case "es":
 		return "Subtotal", "Total"

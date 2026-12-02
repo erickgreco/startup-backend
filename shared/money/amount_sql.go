@@ -6,7 +6,7 @@ import (
 )
 
 // * Amount -> BIGINT(centavos) al ESCRIBIR, pgx lo llama solo
-func (a Amount) Value() (driver.Value, error) {
+func (a Amount) Value() (driver.Value, error) { //nolint:unparam // driver.Valuer exige devolver error
 	return a.minor, nil
 }
 
