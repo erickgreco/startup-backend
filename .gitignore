@@ -19,3 +19,5 @@ services/crm-pm-service/internal/service/quoteserv/test_quote.pdf
 build/
 
 .vscode/
+
+lint-reports/
