@@ -1,8 +1,168 @@
 version: "2"
 
 linters:
-  default: standard
-  enable:
-    - errorlint
+  enable: 
+    # Security
     - gosec
+    - bidichk
+    # Errors
+    - errorlint
+    - errname
+    - nilerr
+    - nilnil
+    - nilnesserr
+    - wrapcheck
+    # Context and resources
+    - contextcheck
+    - containedctx
+    - fatcontext
+    - noctx
+    - bodyclose
+    - sqlclosecheck
+    - rowserrcheck
+    # Architecture and conventions
+    - exhaustruct_v5
+    - depguard
+    - exhaustive
+    - forbidigo
+    - tagliatelle
+    - musttag
+    - errchkjson
+    # TODO: activar una vez se modifique el logger
+    # - sloglint
+    # Language bugs
+    - forcetypeassert
+    - makezero
+    - durationcheck
+    - reassign
+    - predeclared
+    - recvcheck ## ! Checar que no marque error en Marshal/Unmarshal de Money y Currency
+    - unconvert
+    - unparam
+    # Complexity and modernization
+    - dupl
+    - nestif
+    - cyclop
+    - gocritic
+    - modernize
+    # Test & meta
+    - thelper
+    - usetesting
     - nolintlint
+
+  settings:
+    rowserrcheck:
+      packages:
+        - github.com/jackc/pgx/v5
+
+    exhaustruct_v5:
+      explicit-mode: true
+      enforce-patterns:
+        - '.+/internal/domain(/.+)?\..+'
+        - '.+/internal/infrastructure/repository/sqlgen\..+'
+        - '.+/internal/infrastructure/http/dto\..+'
+
+    depguard:
+      rules:
+        domain:
+          list-mode: lax
+          files:
+            - "**/internal/domain/**"
+            - "!$test"
+          deny:
+            - pkg: github.com/gin-gonic/gin
+              desc: domain does not import HTTP
+            - pkg: github.com/jackc/pgx
+              desc: domain does not import DB
+            - pkg: github.com/spf13/viper
+              desc: config entrypoint is config.go not domain
+        http:
+          list-mode: lax
+          files:
+            - "**/internal/infrastructure/http/**"
+            - "!**/server.go"
+            - "!$test"
+          deny: 
+            - pkg: github.com/erickgreco/startup-backend/services/crm-pm-service/internal/infrastructure/repository
+              desc: handler depends on service interface from domain not from repository
+            - pkg: github.com/jackc/pgx
+              desc: handler does not communicate with DB
+        service-no-adapters:
+          list-mode: lax
+          files:
+            - "**/internal/service/**"
+            - "!$test"
+          deny:
+            - pkg: github.com/erickgreco/startup-backend/services/crm-pm-service/internal/infrastructure/repository
+              desc: services depends on repository interface from domain not from repository
+            - pkg: github.com/gpdf-dev/gpdf
+              desc: service uses the renderer through an interface, never gpdf directly
+            - pkg: github.com/gin-gonic/gin
+              desc: service does not import HTTP
+
+    forbidigo:
+      forbid:
+        - pattern: ^(fmt\.Print.*|print|println)$
+          msg: use logger with key value pairs
+        - pattern: ^gin\.H$
+          msg: HTTP response with DTOs, never gin.H
+        - pattern: ^viper\.Get.*$
+          msg: config is only read in config.go
+
+    tagliatelle:
+      case:
+        rules:
+          json: snake
+
+    musttag:
+      functions:
+        - name: (*github.com/gin-gonic/gin.Context).JSON
+          tag: json
+          arg-pos: 1
+        - name: (*github.com/gin-gonic/gin.Context).ShouldBindJSON
+          tag: json
+          arg-pos: 0
+        - name: github.com/erickgreco/startup-backend/shared/response.Created
+          tag: json
+          arg-pos: 1
+        - name: github.com/erickgreco/startup-backend/shared/response.Ok
+          tag: json
+          arg-pos: 1
+    # TODO: cambiar forma en que trabaja el logger, no aporta realmente tener uno propio, mejor usar slog
+    # sloglint: # ! hay mas opciones a configurar, quiza deba cambiar debido a paquete de logger propio
+
+    predeclared:
+      qualified-name: true
+
+    recvcheck:
+      exclusions:
+        - "Currency.Scan"
+
+    # ! As per documentation it must report many false positives
+    unparam:
+      check-exported: true
+
+    dupl:
+      threshold: 150 # TODO: adjust after firts run
+
+    cyclop:
+      max-complexity: 15
+
+    usetesting:
+      context-background: true
+      context-todo: true
+
+    nolintlint: 
+      require-explanation: true
+      require-specific: true
+
+  exclusions:
+    rules:
+      - path: _test\.go
+        linters:
+          - wrapcheck
+          - exhaustruct_v5
+          - dupl
+      - path: (^|/)config\.go$
+        linters:
+          - forbidigo
