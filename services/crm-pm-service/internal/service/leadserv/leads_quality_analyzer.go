@@ -9,7 +9,7 @@ import (
 	"strings"
 	"unicode"
 
-	"github.com/erickgreco/startup-backend/services/crm-pm-service/internal/domain"
+	"github.com/erickgreco/startup-backend/services/crm-pm-service/internal/domain/leadsmod"
 )
 
 type QualityIndicator string
@@ -73,8 +73,8 @@ func loadKeywords(filePath string) (*keywords, error) {
 	return &kw, nil
 }
 
-func (a *LocalLeadAnalyzer) Analyze(message string) *domain.QualityAnalisis {
-	analysis := &domain.QualityAnalisis{
+func (a *LocalLeadAnalyzer) Analyze(message string) *leadsmod.QualityAnalisis {
+	analysis := &leadsmod.QualityAnalisis{
 		Indicators:    make(map[string]float64),
 		FoundConcepts: []string{},
 	}
@@ -95,11 +95,11 @@ func (a *LocalLeadAnalyzer) Analyze(message string) *domain.QualityAnalisis {
 
 	switch {
 	case analysis.Score >= 70:
-		analysis.QA = domain.High
+		analysis.QA = leadsmod.High
 	case analysis.Score >= 40:
-		analysis.QA = domain.Medium
+		analysis.QA = leadsmod.Medium
 	default:
-		analysis.QA = domain.Low
+		analysis.QA = leadsmod.Low
 	}
 
 	analysis.FoundConcepts = a.extractConcepts(message)

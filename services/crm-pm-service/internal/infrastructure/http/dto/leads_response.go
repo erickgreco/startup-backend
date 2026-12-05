@@ -3,7 +3,7 @@ package dto
 import (
 	"time"
 
-	"github.com/erickgreco/startup-backend/services/crm-pm-service/internal/domain"
+	"github.com/erickgreco/startup-backend/services/crm-pm-service/internal/domain/leadsmod"
 	"github.com/google/uuid"
 )
 
@@ -33,16 +33,16 @@ type LeadResponseClient struct {
 	UpdatedAt    time.Time `json:"updated_at"`
 }
 
-func FromLeadDomain(l *domain.LeadsModel) any {
+func FromLeadDomain(l *leadsmod.Lead) any {
 	switch l.Source {
-	case domain.LeadSrcManual:
+	case leadsmod.Manual:
 		return toLeadResponseUser(l)
 	default:
 		return toLeadResponseClient(l)
 	}
 }
 
-func toLeadResponseUser(l *domain.LeadsModel) LeadResponseUser {
+func toLeadResponseUser(l *leadsmod.Lead) LeadResponseUser {
 	return LeadResponseUser{
 		ID:           l.ID,
 		Name:         l.Name,
@@ -59,7 +59,7 @@ func toLeadResponseUser(l *domain.LeadsModel) LeadResponseUser {
 	}
 }
 
-func toLeadResponseClient(l *domain.LeadsModel) LeadResponseClient {
+func toLeadResponseClient(l *leadsmod.Lead) LeadResponseClient {
 	return LeadResponseClient{
 		ID:           l.ID,
 		Name:         l.Name,
@@ -72,7 +72,7 @@ func toLeadResponseClient(l *domain.LeadsModel) LeadResponseClient {
 	}
 }
 
-func FromLeadDomainList(ls []*domain.LeadsModel) []any {
+func FromLeadDomainList(ls []*leadsmod.Lead) []any {
 	res := make([]any, 0, len(ls))
 	for _, l := range ls {
 		res = append(res, FromLeadDomain(l))

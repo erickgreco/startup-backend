@@ -3,9 +3,11 @@ package server
 import (
 	"github.com/erickgreco/startup-backend/services/crm-pm-service/cmd/config"
 	"github.com/erickgreco/startup-backend/services/crm-pm-service/internal/domain"
+	"github.com/erickgreco/startup-backend/services/crm-pm-service/internal/domain/leadsmod"
 	"github.com/erickgreco/startup-backend/services/crm-pm-service/internal/infrastructure/http/handler"
 	"github.com/erickgreco/startup-backend/services/crm-pm-service/internal/infrastructure/http/router"
 	"github.com/erickgreco/startup-backend/services/crm-pm-service/internal/infrastructure/repository"
+	"github.com/erickgreco/startup-backend/services/crm-pm-service/internal/infrastructure/repository/leadsrep"
 	"github.com/erickgreco/startup-backend/services/crm-pm-service/internal/service/leadserv"
 	"github.com/erickgreco/startup-backend/services/crm-pm-service/internal/service/quoteserv"
 	"github.com/erickgreco/startup-backend/services/crm-pm-service/internal/service/userserv"
@@ -49,8 +51,8 @@ func New(db *pgxpool.Pool, cfg *config.Config) *Server {
 // al struct concreto. Esto es lo unico que permite que handler y service dependan de
 // abstracciones, no de implementaciones (Dependency Inversion)
 func (s *Server) buildHandlers() *router.Handlers {
-	var leadsRepo domain.LeadRepository = repository.NewLeadRepository(s.db)
-	var leadsSrv domain.LeadService = leadserv.NewLeadService(leadsRepo)
+	var leadsRepo leadsmod.LeadRepository = leadsrep.NewLeadRepository(s.db)
+	var leadsSrv leadsmod.LeadService = leadserv.NewLeadService(leadsRepo)
 	leadsHandler := handler.NewLeadsHandler(leadsSrv)
 
 	var quotesRepo domain.QuoteRepository = repository.NewQuotesRepository(s.db)

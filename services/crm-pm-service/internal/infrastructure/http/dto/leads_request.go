@@ -1,6 +1,6 @@
 package dto
 
-import "github.com/erickgreco/startup-backend/services/crm-pm-service/internal/domain"
+import "github.com/erickgreco/startup-backend/services/crm-pm-service/internal/domain/leadsmod"
 
 type CreateLeadRequest struct {
 	Name         string `json:"name" binding:"required"`
@@ -10,8 +10,8 @@ type CreateLeadRequest struct {
 	Message      string `json:"message" binding:"required"`
 }
 
-func (r CreateLeadRequest) ToDomain() *domain.LeadRequest {
-	return &domain.LeadRequest{
+func (r CreateLeadRequest) ToDomain() *leadsmod.Lead {
+	return &leadsmod.Lead{
 		Name:         r.Name,
 		BusinessName: r.BusinessName,
 		PhoneNumber:  r.PhoneNumber,
