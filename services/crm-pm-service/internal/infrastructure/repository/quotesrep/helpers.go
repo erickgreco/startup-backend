@@ -1,47 +1,11 @@
-package repository
+package quotesrep
 
 import (
-	"github.com/erickgreco/startup-backend/services/crm-pm-service/internal/domain"
+	"github.com/erickgreco/startup-backend/services/crm-pm-service/internal/domain/quotesmod"
 	"github.com/erickgreco/startup-backend/services/crm-pm-service/internal/infrastructure/repository/sqlgen"
 )
 
-// * Convierte el modelo de dominio a los parametros esperados
-// * por la query generada
-func leadDomainToGen(lead *domain.LeadsModel) sqlgen.CreateLeadParams {
-	return sqlgen.CreateLeadParams{
-		ID:           lead.ID,
-		Name:         lead.Name,
-		BusinessName: lead.BusinessName,
-		PhoneNumber:  lead.PhoneNumber,
-		Email:        lead.Email,
-		Message:      lead.Message,
-		DataQuality:  string(lead.DataQuality),
-		QualityScore: lead.QualityScore,
-		Status:       string(lead.Status),
-		Source:       string(lead.Source),
-	}
-}
-
-// * Convierte el modelo generado por sqlc al modelo de dominio
-// * Es el unico lugar donde sqlgen.Lead cruza hacia domain
-func genToLeadDomain(row sqlgen.Lead) *domain.LeadsModel {
-	return &domain.LeadsModel{
-		ID:           row.ID,
-		Name:         row.Name,
-		BusinessName: row.BusinessName,
-		PhoneNumber:  row.PhoneNumber,
-		Email:        row.Email,
-		Message:      row.Message,
-		DataQuality:  domain.Quality(row.DataQuality),
-		QualityScore: row.QualityScore,
-		Status:       domain.LeadStatus(row.Status),
-		Source:       domain.LeadSource(row.Source),
-		CreatedAt:    row.CreatedAt,
-		UpdatedAt:    row.UpdatedAt,
-	}
-}
-
-func quoteDomainToGen(quote *domain.QuotesModel) sqlgen.CreateQuoteParams {
+func quoteDomainToGen(quote *quotesmod.Quote) sqlgen.CreateQuoteParams {
 	return sqlgen.CreateQuoteParams{
 		ID:                           quote.ID,
 		LeadID:                       quote.LeadID,
@@ -53,11 +17,12 @@ func quoteDomainToGen(quote *domain.QuotesModel) sqlgen.CreateQuoteParams {
 		ProjectTitle:                 quote.ProjectTitle,
 		ProjectDescription:           quote.ProjectDescription,
 		ProjectResume:                quote.ProjectResume,
-		ProjectEstimatedDurationDays: int32(quote.ProjectEstimatedDurationDays),
+		ProjectEstimatedDurationDays: quote.ProjectEstimatedDurationDays,
 		FunctionalityExample:         quote.FunctionalityExample,
 		PaymentMethod:                string(quote.PaymentMethod),
 		Status:                       string(quote.Status),
 		CreatedAt:                    quote.CreatedAt,
+		ValidUntil:                   quote.ValidUntil,
 		Subtotal:                     quote.Subtotal,
 		Total:                        quote.Total,
 		Currency:                     quote.Currency,
@@ -65,7 +30,7 @@ func quoteDomainToGen(quote *domain.QuotesModel) sqlgen.CreateQuoteParams {
 	}
 }
 
-func quoteItemsDomainToGen(items []domain.QuoteItem) []sqlgen.CreateQuoteItemsParams {
+func quoteItemsDomainToGen(items []quotesmod.Item) []sqlgen.CreateQuoteItemsParams {
 	params := make([]sqlgen.CreateQuoteItemsParams, 0, len(items))
 	for i, item := range items {
 		params = append(params, sqlgen.CreateQuoteItemsParams{
@@ -84,8 +49,8 @@ func quoteItemsDomainToGen(items []domain.QuoteItem) []sqlgen.CreateQuoteItemsPa
 	return params
 }
 
-func genToQuoteDomain(row sqlgen.Quote, items []sqlgen.QuoteItem) *domain.QuotesModel {
-	return &domain.QuotesModel{
+func genToQuoteDomain(row sqlgen.Quote, items []sqlgen.QuoteItem) *quotesmod.Quote {
+	return &quotesmod.Quote{
 		ID:                           row.ID,
 		LeadID:                       row.LeadID,
 		QuoteNumber:                  row.QuoteNumber,
@@ -99,9 +64,10 @@ func genToQuoteDomain(row sqlgen.Quote, items []sqlgen.QuoteItem) *domain.Quotes
 		ProjectEstimatedDurationDays: row.ProjectEstimatedDurationDays,
 		FunctionalityExample:         row.FunctionalityExample,
 		Items:                        genItemsToDomain(items),
-		PaymentMethod:                domain.PayMethod(row.PaymentMethod),
-		Status:                       domain.QuoteStatus(row.Status),
+		PaymentMethod:                quotesmod.PayMethod(row.PaymentMethod),
+		Status:                       quotesmod.Status(row.Status),
 		CreatedAt:                    row.CreatedAt,
+		ValidUntil:                   row.ValidUntil,
 		SentAt:                       row.SentAt,
 		AcceptedAt:                   row.AcceptedAt,
 		RejectedAt:                   row.RejectedAt,
@@ -113,10 +79,10 @@ func genToQuoteDomain(row sqlgen.Quote, items []sqlgen.QuoteItem) *domain.Quotes
 	}
 }
 
-func genItemsToDomain(rows []sqlgen.QuoteItem) []domain.QuoteItem {
-	items := make([]domain.QuoteItem, 0, len(rows))
+func genItemsToDomain(rows []sqlgen.QuoteItem) []quotesmod.Item {
+	items := make([]quotesmod.Item, 0, len(rows))
 	for _, row := range rows {
-		items = append(items, domain.QuoteItem{
+		items = append(items, quotesmod.Item{
 			ID:          row.ID,
 			QuoteID:     row.QuoteID,
 			Description: row.Description,
@@ -133,7 +99,7 @@ func genItemsToDomain(rows []sqlgen.QuoteItem) []domain.QuoteItem {
 	return items
 }
 
-func quoteDomainToGenUpdate(quote *domain.QuotesModel) sqlgen.UpdateQuoteParams {
+func quoteDomainToGenUpdate(quote *quotesmod.Quote) sqlgen.UpdateQuoteParams {
 	return sqlgen.UpdateQuoteParams{
 		ClientName:                   quote.ClientName,
 		ClientBusiness:               quote.ClientBusiness,
@@ -142,7 +108,7 @@ func quoteDomainToGenUpdate(quote *domain.QuotesModel) sqlgen.UpdateQuoteParams 
 		ProjectTitle:                 quote.ProjectTitle,
 		ProjectDescription:           quote.ProjectDescription,
 		ProjectResume:                quote.ProjectResume,
-		ProjectEstimatedDurationDays: int32(quote.ProjectEstimatedDurationDays),
+		ProjectEstimatedDurationDays: quote.ProjectEstimatedDurationDays,
 		FunctionalityExample:         quote.FunctionalityExample,
 		PaymentMethod:                string(quote.PaymentMethod),
 		Subtotal:                     quote.Subtotal,
@@ -150,44 +116,5 @@ func quoteDomainToGenUpdate(quote *domain.QuotesModel) sqlgen.UpdateQuoteParams 
 		Currency:                     quote.Currency,
 		Notes:                        quote.Notes,
 		ID:                           quote.ID,
-	}
-}
-
-func userProfileDomainToGen(up *domain.UserProfileModel) sqlgen.CreateUserProfileParams {
-	return sqlgen.CreateUserProfileParams{
-		ID:              up.ID,
-		FirstName:       up.FirstName,
-		LastName:        up.LastName,
-		Email:           up.Email,
-		PhoneNumber:     up.PhoneNumber,
-		ProfileImageUrl: up.ProfileImageURL,
-		BusinessName:    up.BusinessName,
-		Industry:        up.Industry,
-		LogoUrl:         up.LogoURL,
-		DefaultCurrency: up.DefaultCurrency,
-		Timezone:        up.Timezone,
-		Language:        up.Language,
-		WebsiteUrl:      up.WebsiteURL,
-		CreatedAt:       up.CreatedAt,
-	}
-}
-
-func genToUserProfileDomain(row sqlgen.UserProfile) *domain.UserProfileModel {
-	return &domain.UserProfileModel{
-		ID:              row.ID,
-		FirstName:       row.FirstName,
-		LastName:        row.LastName,
-		Email:           row.Email,
-		PhoneNumber:     row.PhoneNumber,
-		ProfileImageURL: row.ProfileImageUrl,
-		BusinessName:    row.BusinessName,
-		Industry:        row.Industry,
-		LogoURL:         row.LogoUrl,
-		DefaultCurrency: row.DefaultCurrency,
-		Timezone:        row.Timezone,
-		Language:        row.Language,
-		WebsiteURL:      row.WebsiteUrl,
-		CreatedAt:       row.CreatedAt,
-		UpdatedAt:       row.UpdatedAt,
 	}
 }

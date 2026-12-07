@@ -1,4 +1,4 @@
-package quoteserv
+package projdocs
 
 import (
 	"os"
@@ -6,12 +6,13 @@ import (
 	"testing"
 	"time"
 
-	"github.com/erickgreco/startup-backend/services/crm-pm-service/internal/domain"
+	"github.com/erickgreco/startup-backend/services/crm-pm-service/internal/domain/quotesmod"
+	"github.com/erickgreco/startup-backend/services/crm-pm-service/internal/domain/usermod"
 	"github.com/erickgreco/startup-backend/shared/money"
 	"github.com/shopspring/decimal"
 )
 
-func TestRenderQuotePDF(t *testing.T) {
+func TestQuoteRenderer_RenderQuote(t *testing.T) {
 	now := time.Now()
 	validUntil := now.AddDate(0, 0, 30)
 	website := "https://erickgreco.dev"
@@ -21,7 +22,7 @@ func TestRenderQuotePDF(t *testing.T) {
 	duration := int32(90)
 	funcExample := "Ejemplo de funcionalidad va aqui"
 
-	up := &domain.UserProfileModel{
+	up := &usermod.UserProfile{
 		FirstName:    "Erick",
 		LastName:     "Gutierrez",
 		Email:        "erick@example.com",
@@ -31,7 +32,7 @@ func TestRenderQuotePDF(t *testing.T) {
 		Language:     "en",
 	}
 
-	q := &domain.QuotesModel{
+	q := &quotesmod.Quote{
 		QuoteNumber:                  "QT-2026-001",
 		ClientName:                   "Carlos Lopez",
 		ClientEmail:                  "carlos@example.com",
@@ -41,7 +42,7 @@ func TestRenderQuotePDF(t *testing.T) {
 		ProjectResume:                &resume,
 		ProjectEstimatedDurationDays: duration,
 		FunctionalityExample:         &funcExample,
-		Items: []domain.QuoteItem{
+		Items: []quotesmod.Item{
 			{
 				Description: "Diseno UI/UX del dashboard",
 				Quantity:    decimal.NewFromInt(1),
@@ -64,7 +65,7 @@ func TestRenderQuotePDF(t *testing.T) {
 				SubTotal:    money.FromMinor(1200000),
 			},
 		},
-		PaymentMethod: domain.PaymentMilestone,
+		PaymentMethod: quotesmod.Milestone,
 		Currency:      money.MXN,
 		CreatedAt:     now,
 		ValidUntil:    &validUntil,
@@ -72,7 +73,7 @@ func TestRenderQuotePDF(t *testing.T) {
 		Total:         money.FromMinor(4500000),
 	}
 
-	pdf, err := RenderQuotePDF(q, up)
+	pdf, err := NewQuoteRenderer().RenderQuote(q, up)
 	if err != nil {
 		t.Fatal(err)
 	}

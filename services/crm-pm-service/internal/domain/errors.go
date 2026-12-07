@@ -46,6 +46,7 @@ var (
 	ErrLeadHasQuotes     = &Error{KindConflict, "lead_has_quotes"}
 	ErrInvalidLeadSource = &Error{KindInvalid, "invalid_lead_source"}
 	ErrInvalidLeadStatus = &Error{KindInvalid, "invalid_lead_status"}
+	ErrLeadNotQuotable   = &Error{KindConflict, "lead_not_quotable"}
 )
 
 // Quotes

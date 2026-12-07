@@ -13,11 +13,29 @@ import (
 
 const createLead = `-- name: CreateLead :one
 INSERT INTO leads (
-    id, name, business_name, phone_number, email, message,
-    data_quality, quality_score, status, source
-) VALUES (
-    $1, $2, $3, $4, $5, $6, $7, $8, $9, $10
-)
+		id,
+		name,
+		business_name,
+		phone_number,
+		email,
+		message,
+		data_quality,
+		quality_score,
+		status,
+		source
+	)
+VALUES (
+		$1,
+		$2,
+		$3,
+		$4,
+		$5,
+		$6,
+		$7,
+		$8,
+		$9,
+		$10
+	)
 RETURNING id, name, business_name, phone_number, email, message, data_quality, quality_score, status, source, created_at, updated_at
 `
 
@@ -37,11 +55,29 @@ type CreateLeadParams struct {
 // CreateLead
 //
 //	INSERT INTO leads (
-//	    id, name, business_name, phone_number, email, message,
-//	    data_quality, quality_score, status, source
-//	) VALUES (
-//	    $1, $2, $3, $4, $5, $6, $7, $8, $9, $10
-//	)
+//			id,
+//			name,
+//			business_name,
+//			phone_number,
+//			email,
+//			message,
+//			data_quality,
+//			quality_score,
+//			status,
+//			source
+//		)
+//	VALUES (
+//			$1,
+//			$2,
+//			$3,
+//			$4,
+//			$5,
+//			$6,
+//			$7,
+//			$8,
+//			$9,
+//			$10
+//		)
 //	RETURNING id, name, business_name, phone_number, email, message, data_quality, quality_score, status, source, created_at, updated_at
 func (q *Queries) CreateLead(ctx context.Context, arg CreateLeadParams) (Lead, error) {
 	row := q.db.QueryRow(ctx, createLead,
@@ -92,13 +128,15 @@ func (q *Queries) DeleteLead(ctx context.Context, id uuid.UUID) (int64, error) {
 }
 
 const getLeadByID = `-- name: GetLeadByID :one
-SELECT id, name, business_name, phone_number, email, message, data_quality, quality_score, status, source, created_at, updated_at FROM leads
+SELECT id, name, business_name, phone_number, email, message, data_quality, quality_score, status, source, created_at, updated_at
+FROM leads
 WHERE id = $1
 `
 
 // GetLeadByID
 //
-//	SELECT id, name, business_name, phone_number, email, message, data_quality, quality_score, status, source, created_at, updated_at FROM leads
+//	SELECT id, name, business_name, phone_number, email, message, data_quality, quality_score, status, source, created_at, updated_at
+//	FROM leads
 //	WHERE id = $1
 func (q *Queries) GetLeadByID(ctx context.Context, id uuid.UUID) (Lead, error) {
 	row := q.db.QueryRow(ctx, getLeadByID, id)
@@ -121,14 +159,16 @@ func (q *Queries) GetLeadByID(ctx context.Context, id uuid.UUID) (Lead, error) {
 }
 
 const getLeadsByEmail = `-- name: GetLeadsByEmail :many
-SELECT id, name, business_name, phone_number, email, message, data_quality, quality_score, status, source, created_at, updated_at FROM leads
+SELECT id, name, business_name, phone_number, email, message, data_quality, quality_score, status, source, created_at, updated_at
+FROM leads
 WHERE email = $1
 ORDER BY created_at DESC
 `
 
 // GetLeadsByEmail
 //
-//	SELECT id, name, business_name, phone_number, email, message, data_quality, quality_score, status, source, created_at, updated_at FROM leads
+//	SELECT id, name, business_name, phone_number, email, message, data_quality, quality_score, status, source, created_at, updated_at
+//	FROM leads
 //	WHERE email = $1
 //	ORDER BY created_at DESC
 func (q *Queries) GetLeadsByEmail(ctx context.Context, email string) ([]Lead, error) {
@@ -165,14 +205,16 @@ func (q *Queries) GetLeadsByEmail(ctx context.Context, email string) ([]Lead, er
 }
 
 const getLeadsByStatus = `-- name: GetLeadsByStatus :many
-SELECT id, name, business_name, phone_number, email, message, data_quality, quality_score, status, source, created_at, updated_at FROM leads
+SELECT id, name, business_name, phone_number, email, message, data_quality, quality_score, status, source, created_at, updated_at
+FROM leads
 WHERE status = $1
 ORDER BY created_at DESC
 `
 
 // GetLeadsByStatus
 //
-//	SELECT id, name, business_name, phone_number, email, message, data_quality, quality_score, status, source, created_at, updated_at FROM leads
+//	SELECT id, name, business_name, phone_number, email, message, data_quality, quality_score, status, source, created_at, updated_at
+//	FROM leads
 //	WHERE status = $1
 //	ORDER BY created_at DESC
 func (q *Queries) GetLeadsByStatus(ctx context.Context, status string) ([]Lead, error) {

@@ -6,73 +6,68 @@ import (
 	"time"
 
 	"github.com/erickgreco/startup-backend/services/crm-pm-service/internal/domain"
+	"github.com/erickgreco/startup-backend/services/crm-pm-service/internal/domain/usermod"
 	"github.com/erickgreco/startup-backend/shared/idgen"
-	"github.com/erickgreco/startup-backend/shared/money"
 )
 
 type UserProfileService struct {
-	repo domain.UserProfileRepository
+	repo usermod.UserProfileRepository
 }
 
-func NewUserProfileService(repo domain.UserProfileRepository) *UserProfileService {
+func NewUserProfileService(repo usermod.UserProfileRepository) *UserProfileService {
 	return &UserProfileService{
 		repo: repo,
 	}
 }
 
 // TODO: corregir timezone "Local"
-func (s *UserProfileService) CreateUserProfile(ctx context.Context, req *domain.UserProfileRequest) (*domain.UserProfileModel, error) {
-	name, lastName, err := validateFullName(req.FirstName, req.LastName)
+func (s *UserProfileService) CreateUserProfile(ctx context.Context, up *usermod.UserProfile) (*usermod.UserProfile, error) {
+	name, lastName, err := validateFullName(up.FirstName, up.LastName)
 	if err != nil {
-		return nil, fmt.Errorf("user_service: create_user_profile: %w", err)
+		return nil, fmt.Errorf("user service: create user profile: %w", err)
 	}
 
-	validatedEmail, err := validateEmail(req.Email)
+	validatedEmail, err := validateEmail(up.Email)
 	if err != nil {
-		return nil, fmt.Errorf("user_service: create_user_profile: %w", err)
+		return nil, fmt.Errorf("user service: create user profile: %w", err)
 	}
 
-	validatedPhoneNumber, err := validatePhoneNumber(req.PhoneNumber)
+	validatedPhoneNumber, err := validatePhoneNumber(up.PhoneNumber)
 	if err != nil {
-		return nil, fmt.Errorf("user_service: create_user_profile: %w", err)
-	}
-
-	cur, err := money.ParseCurrency(req.DefaultCurrency)
-	if err != nil {
-		return nil, fmt.Errorf("user_service: create_user_profile: %w: %w", domain.ErrInvalidCurrency, err)
+		return nil, fmt.Errorf("user service: create user profile: %w", err)
 	}
 
 	timeZone, err := time.LoadLocation("Local")
 	if err != nil {
-		return nil, fmt.Errorf("user_service: create_user_profile: %w", err)
+		return nil, fmt.Errorf("user service: create user profile: %w", err)
 	}
 
-	if !isValidLanguage(req.Language) {
-		return nil, fmt.Errorf("user_service: create_user_profile: %w", domain.ErrInvalidLanguage)
+	if !isValidLanguage(up.Language) {
+		return nil, fmt.Errorf("user service: create user profile: %w", domain.ErrInvalidLanguage)
 	}
 
 	now := time.Now()
 
-	profile := &domain.UserProfileModel{
+	profile := &usermod.UserProfile{
 		ID:              idgen.NewID(),
 		FirstName:       name,
 		LastName:        lastName,
 		Email:           validatedEmail,
 		PhoneNumber:     validatedPhoneNumber,
-		ProfileImageURL: req.ProfileImageURL,
-		BusinessName:    req.BusinessName,
-		Industry:        req.Industry,
-		LogoURL:         req.LogoURL,
-		DefaultCurrency: cur,
+		ProfileImageURL: up.ProfileImageURL,
+		BusinessName:    up.BusinessName,
+		Industry:        up.Industry,
+		LogoURL:         up.LogoURL,
+		DefaultCurrency: up.DefaultCurrency,
 		Timezone:        timeZone.String(),
-		Language:        req.Language,
-		WebsiteURL:      req.WebsiteURL,
+		Language:        up.Language,
+		WebsiteURL:      up.WebsiteURL,
 		CreatedAt:       now,
 	}
 
 	created, err := s.repo.CreateUserProfile(ctx, profile)
 	if err != nil {
-		return nil, fmt.Errorf("user_service: create_user_profile: %w", err)
+		return nil, fmt.Errorf("user service: create user profile: %w", err)
 	}
 
 	return created, nil

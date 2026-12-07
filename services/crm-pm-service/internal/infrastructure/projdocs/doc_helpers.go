@@ -1,4 +1,4 @@
-package projdocument
+package projdocs
 
 import (
 	"fmt"
@@ -7,7 +7,7 @@ import (
 	"github.com/erickgreco/startup-backend/services/crm-pm-service/internal/domain"
 )
 
-func SetTitleLang(lang, quoteNm string) (string, error) {
+func setTitleLang(lang, quoteNm string) (string, error) {
 	switch lang {
 	case "es":
 		return fmt.Sprintf("Cotización No. %s", quoteNm), nil
@@ -18,7 +18,7 @@ func SetTitleLang(lang, quoteNm string) (string, error) {
 	}
 }
 
-func FormatDate(t *time.Time, lang string) string {
+func formatDate(t *time.Time, lang string) string {
 	if t == nil {
 		return "N/A"
 	}
@@ -40,7 +40,7 @@ func monthES(m time.Month) string {
 	return months[m-1]
 }
 
-func DateLabels(lang string) (created, valid string) {
+func dateLabels(lang string) (created, valid string) {
 	switch lang {
 	case "es":
 		return "Fecha: ", "Válido hasta: "
@@ -49,7 +49,7 @@ func DateLabels(lang string) (created, valid string) {
 	}
 }
 
-func PartyLabels(lang string) (from, to string) {
+func partyLabels(lang string) (from, to string) {
 	switch lang {
 	case "es":
 		return "De:", "Para:"
@@ -58,7 +58,7 @@ func PartyLabels(lang string) (from, to string) {
 	}
 }
 
-func ProjectLabels(lang string) (section, desc, resume, duration string) {
+func projectLabels(lang string) (section, desc, resume, duration string) {
 	switch lang {
 	case "es":
 		return "Proyecto", "Descripción", "Propuesta", "Duración estimada"
@@ -67,7 +67,7 @@ func ProjectLabels(lang string) (section, desc, resume, duration string) {
 	}
 }
 
-func ItemHeaders(lang string) (desc, qty, unit, price, subtotal string) {
+func itemHeaders(lang string) (desc, qty, unit, price, subtotal string) { //nolint:unparam // "Subtotal" es igual en es y en; otro idioma puede cambiarlo
 	switch lang {
 	case "es":
 		return "Descripción", "Cantidad", "Unidad", "Precio unitario", "Subtotal"
@@ -76,7 +76,7 @@ func ItemHeaders(lang string) (desc, qty, unit, price, subtotal string) {
 	}
 }
 
-func TotalLabels(lang string) (subtotal, total string) {
+func totalLabels(lang string) (subtotal, total string) { //nolint:unparam // "Subtotal" es igual en es y en; otro idioma puede cambiarlo
 	switch lang {
 	case "es":
 		return "Subtotal", "Total"
@@ -85,7 +85,7 @@ func TotalLabels(lang string) (subtotal, total string) {
 	}
 }
 
-func DurationText(lang string, days int32) string {
+func durationText(lang string, days int32) string {
 	switch lang {
 	case "es":
 		return fmt.Sprintf("%d días", days)

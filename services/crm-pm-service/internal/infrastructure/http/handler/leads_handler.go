@@ -3,7 +3,7 @@ package handler
 import (
 	"fmt"
 
-	"github.com/erickgreco/startup-backend/services/crm-pm-service/internal/domain"
+	"github.com/erickgreco/startup-backend/services/crm-pm-service/internal/domain/leadsmod"
 	"github.com/erickgreco/startup-backend/services/crm-pm-service/internal/infrastructure/http/dto"
 	"github.com/erickgreco/startup-backend/shared/response"
 	"github.com/gin-gonic/gin"
@@ -13,10 +13,10 @@ import (
 // ! Handler nunca importa service ni repository directamente, solo conoce el tipo domain.(Service)
 
 type LeadsHandler struct {
-	service domain.LeadService
+	service leadsmod.LeadService
 }
 
-func NewLeadsHandler(service domain.LeadService) *LeadsHandler {
+func NewLeadsHandler(service leadsmod.LeadService) *LeadsHandler {
 	return &LeadsHandler{
 		service: service,
 	}
@@ -32,7 +32,7 @@ func (h *LeadsHandler) Create(c *gin.Context) {
 
 	leadReq := req.ToDomain()
 	// TODO: por ahora el source es hardcodeado, debera cambiar
-	leadReq.Source = domain.LeadSrcManual
+	leadReq.Source = leadsmod.Manual
 
 	lead, err := h.service.CreateLead(c.Request.Context(), leadReq)
 	if err != nil {
@@ -50,7 +50,7 @@ func (h *LeadsHandler) GetByStatus(c *gin.Context) {
 		return
 	}
 
-	status := domain.LeadStatus(statusQuery)
+	status := leadsmod.Status(statusQuery)
 
 	leads, err := h.service.GetLeadsByStatus(c.Request.Context(), status)
 	if err != nil {
@@ -88,12 +88,12 @@ func (h *LeadsHandler) UpdateStatus(c *gin.Context) {
 		return
 	}
 
-	if err := c.ShouldBindJSON(&req); err != nil {
+	if err = c.ShouldBindJSON(&req); err != nil {
 		respondError(c, "failed_to_update_lead_status", fmt.Errorf("%w: %w", errInvalidReqBody, err))
 		return
 	}
 
-	status := domain.LeadStatus(req.Status)
+	status := leadsmod.Status(req.Status)
 
 	lead, err := h.service.UpdateLeadStatus(c.Request.Context(), id, status)
 	if err != nil {

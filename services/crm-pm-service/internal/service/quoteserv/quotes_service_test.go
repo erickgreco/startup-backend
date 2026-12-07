@@ -5,6 +5,7 @@ import (
 	"testing"
 
 	"github.com/erickgreco/startup-backend/services/crm-pm-service/internal/domain"
+	"github.com/erickgreco/startup-backend/services/crm-pm-service/internal/domain/quotesmod"
 	"github.com/erickgreco/startup-backend/shared/idgen"
 	"github.com/erickgreco/startup-backend/shared/money"
 	"github.com/shopspring/decimal"
@@ -15,14 +16,14 @@ func TestBuildItems(t *testing.T) {
 
 	tests := []struct {
 		name          string
-		items         []domain.ItemRequest
+		items         []quotesmod.Item
 		wantSubtotals []int64
 		wantTotal     int64
 		wantErr       error
 	}{
 		{
 			name: "integer quantities",
-			items: []domain.ItemRequest{
+			items: []quotesmod.Item{
 				{Quantity: decimal.NewFromInt(40), UnitPrice: money.FromMinor(50000)},
 				{Quantity: decimal.NewFromInt(10), UnitPrice: money.FromMinor(5000)},
 			},
@@ -32,7 +33,7 @@ func TestBuildItems(t *testing.T) {
 		{
 			// * 0.33 x 10.05 = 3.3165, el total debe sumar las lineas ya redondeadas
 			name: "total matches rounded lines",
-			items: []domain.ItemRequest{
+			items: []quotesmod.Item{
 				{Quantity: decimal.New(33, -2), UnitPrice: money.FromMinor(1005)},
 				{Quantity: decimal.New(33, -2), UnitPrice: money.FromMinor(1005)},
 			},
@@ -41,14 +42,14 @@ func TestBuildItems(t *testing.T) {
 		},
 		{
 			name: "line overflow should fail",
-			items: []domain.ItemRequest{
+			items: []quotesmod.Item{
 				{Quantity: decimal.New(1, 10), UnitPrice: money.FromMinor(maxPrice)},
 			},
 			wantErr: money.ErrOutOfRange,
 		},
 		{
 			name: "total overflow should fail",
-			items: []domain.ItemRequest{
+			items: []quotesmod.Item{
 				{Quantity: decimal.NewFromInt(90_000_000), UnitPrice: money.FromMinor(maxPrice)},
 				{Quantity: decimal.NewFromInt(90_000_000), UnitPrice: money.FromMinor(maxPrice)},
 			},
@@ -56,7 +57,7 @@ func TestBuildItems(t *testing.T) {
 		},
 		{
 			name: "huge quantity exponent should fail",
-			items: []domain.ItemRequest{
+			items: []quotesmod.Item{
 				{Quantity: decimal.New(1, 100_000_000), UnitPrice: money.FromMinor(1)},
 			},
 			wantErr: money.ErrOutOfRange,

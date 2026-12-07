@@ -1,4 +1,4 @@
-package repository
+package pgerr
 
 import (
 	"context"
@@ -12,7 +12,7 @@ import (
 	"github.com/jackc/pgx/v5/pgconn"
 )
 
-func TestTranslateError(t *testing.T) {
+func TestTranslate(t *testing.T) {
 	tests := []struct {
 		name    string
 		err     error
@@ -31,26 +31,25 @@ func TestTranslateError(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			got := translateError(tt.err)
+			got := Translate(tt.err)
 
 			if !errors.Is(got, tt.wantErr) {
-				t.Errorf("Expected_error: %v Got: %v", tt.wantErr, got)
+				t.Errorf("Expected error: %v | Got: %v", tt.wantErr, got)
 			}
 
-			// * La causa original debe llegar al log
 			if !errors.Is(got, tt.err) {
-				t.Errorf("Expected_cause: %v Got: %v", tt.err, got)
+				t.Errorf("Expected cause: %v | Got: %v", tt.err, got)
 			}
 		})
 	}
 }
 
-func TestTranslateLookupError(t *testing.T) {
-	if got := translateLookupError(pgx.ErrNoRows, domain.ErrQuoteNotFound); !errors.Is(got, domain.ErrQuoteNotFound) {
-		t.Errorf("Expected_error: %v Got: %v", domain.ErrQuoteNotFound, got)
+func TestTranslateOne(t *testing.T) {
+	if got := TranslateOne(pgx.ErrNoRows, domain.ErrLeadNotFound); !errors.Is(got, domain.ErrLeadNotFound) {
+		t.Errorf("Expected error: %v | Got: %v", domain.ErrLeadNotFound, got)
 	}
 
-	if got := translateLookupError(context.DeadlineExceeded, domain.ErrQuoteNotFound); !errors.Is(got, domain.ErrTimeout) {
-		t.Errorf("Expected_error: %v Got: %v", domain.ErrTimeout, got)
+	if got := TranslateOne(context.DeadlineExceeded, domain.ErrLeadNotFound); !errors.Is(got, domain.ErrTimeout) {
+		t.Errorf("Expected error: %v | Got: %v", domain.ErrTimeout, got)
 	}
 }

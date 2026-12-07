@@ -6,48 +6,50 @@ import (
 	"testing"
 
 	"github.com/erickgreco/startup-backend/services/crm-pm-service/internal/domain"
+	"github.com/erickgreco/startup-backend/services/crm-pm-service/internal/domain/usermod"
+	"github.com/erickgreco/startup-backend/shared/money"
 )
 
 type mockUserProfileRepo struct {
-	createFn func(ctx context.Context, up *domain.UserProfileModel) (*domain.UserProfileModel, error)
+	createFn func(ctx context.Context, up *usermod.UserProfile) (*usermod.UserProfile, error)
 }
 
-func (m *mockUserProfileRepo) CreateUserProfile(ctx context.Context, up *domain.UserProfileModel) (*domain.UserProfileModel, error) {
+func (m *mockUserProfileRepo) CreateUserProfile(ctx context.Context, up *usermod.UserProfile) (*usermod.UserProfile, error) {
 	return m.createFn(ctx, up)
 }
 
 func TestCreateUserProfile(t *testing.T) {
 	tests := []struct {
 		testName string
-		req      *domain.UserProfileRequest
-		repoFn   func(ctx context.Context, up *domain.UserProfileModel) (*domain.UserProfileModel, error)
+		req      *usermod.UserProfile
+		repoFn   func(ctx context.Context, up *usermod.UserProfile) (*usermod.UserProfile, error)
 		wantErr  error
 	}{
 		{
 			testName: "Valid profile creation - Success",
-			req: &domain.UserProfileRequest{
+			req: &usermod.UserProfile{
 				FirstName:       "Erick",
 				LastName:        "Greco",
 				Email:           "test@test.com",
 				PhoneNumber:     "+525512345678",
 				Industry:        "Software Development",
-				DefaultCurrency: "MXN",
+				DefaultCurrency: money.MXN,
 				Language:        "es",
 			},
-			repoFn: func(ctx context.Context, up *domain.UserProfileModel) (*domain.UserProfileModel, error) {
+			repoFn: func(ctx context.Context, up *usermod.UserProfile) (*usermod.UserProfile, error) {
 				return up, nil
 			},
 			wantErr: nil,
 		},
 		{
 			testName: "Invalid first name return error",
-			req: &domain.UserProfileRequest{
+			req: &usermod.UserProfile{
 				FirstName:       "   ",
 				LastName:        "Greco",
 				Email:           "test@test.com",
 				PhoneNumber:     "+525512345678",
 				Industry:        "Software Development",
-				DefaultCurrency: "MXN",
+				DefaultCurrency: money.MXN,
 				Language:        "es",
 			},
 			repoFn:  nil,
@@ -55,13 +57,13 @@ func TestCreateUserProfile(t *testing.T) {
 		},
 		{
 			testName: "Invalid last name return error",
-			req: &domain.UserProfileRequest{
+			req: &usermod.UserProfile{
 				FirstName:       "Erick",
 				LastName:        "    ",
 				Email:           "test@test.com",
 				PhoneNumber:     "+525512345678",
 				Industry:        "Software Development",
-				DefaultCurrency: "MXN",
+				DefaultCurrency: money.MXN,
 				Language:        "es",
 			},
 			repoFn:  nil,
@@ -69,13 +71,13 @@ func TestCreateUserProfile(t *testing.T) {
 		},
 		{
 			testName: "Invalid email return error",
-			req: &domain.UserProfileRequest{
+			req: &usermod.UserProfile{
 				FirstName:       "Erick",
 				LastName:        "Greco",
 				Email:           "test@test",
 				PhoneNumber:     "+525512345678",
 				Industry:        "Software Development",
-				DefaultCurrency: "MXN",
+				DefaultCurrency: money.MXN,
 				Language:        "es",
 			},
 			repoFn:  nil,
@@ -83,41 +85,27 @@ func TestCreateUserProfile(t *testing.T) {
 		},
 		{
 			testName: "Invalid phone number return error",
-			req: &domain.UserProfileRequest{
+			req: &usermod.UserProfile{
 				FirstName:       "Erick",
 				LastName:        "Greco",
 				Email:           "test@test.com",
 				PhoneNumber:     "551234567",
 				Industry:        "Software Development",
-				DefaultCurrency: "MXN",
+				DefaultCurrency: money.MXN,
 				Language:        "es",
 			},
 			repoFn:  nil,
 			wantErr: domain.ErrInvalidPhoneNumber,
 		},
 		{
-			testName: "Invalid currency return error",
-			req: &domain.UserProfileRequest{
-				FirstName:       "Erick",
-				LastName:        "Greco",
-				Email:           "test@test.com",
-				PhoneNumber:     "+525512345678",
-				Industry:        "Software Development",
-				DefaultCurrency: "XYZ",
-				Language:        "es",
-			},
-			repoFn:  nil,
-			wantErr: domain.ErrInvalidCurrency,
-		},
-		{
 			testName: "Invalid language return error",
-			req: &domain.UserProfileRequest{
+			req: &usermod.UserProfile{
 				FirstName:       "Erick",
 				LastName:        "Greco",
 				Email:           "test@test.com",
 				PhoneNumber:     "+525512345678",
 				Industry:        "Software Development",
-				DefaultCurrency: "MXN",
+				DefaultCurrency: money.MXN,
 				Language:        "jp",
 			},
 			repoFn:  nil,
@@ -125,16 +113,16 @@ func TestCreateUserProfile(t *testing.T) {
 		},
 		{
 			testName: "Repo error propagates",
-			req: &domain.UserProfileRequest{
+			req: &usermod.UserProfile{
 				FirstName:       "Erick",
 				LastName:        "Greco",
 				Email:           "test@test.com",
 				PhoneNumber:     "+525512345678",
 				Industry:        "Software Development",
-				DefaultCurrency: "MXN",
+				DefaultCurrency: money.MXN,
 				Language:        "es",
 			},
-			repoFn: func(ctx context.Context, up *domain.UserProfileModel) (*domain.UserProfileModel, error) {
+			repoFn: func(ctx context.Context, up *usermod.UserProfile) (*usermod.UserProfile, error) {
 				return nil, domain.ErrInternal
 			},
 			wantErr: domain.ErrInternal,
@@ -146,7 +134,7 @@ func TestCreateUserProfile(t *testing.T) {
 			repo := &mockUserProfileRepo{createFn: tt.repoFn}
 			srv := NewUserProfileService(repo)
 
-			result, err := srv.CreateUserProfile(context.Background(), tt.req)
+			result, err := srv.CreateUserProfile(t.Context(), tt.req)
 
 			if tt.wantErr != nil {
 				if err == nil {

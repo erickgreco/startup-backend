@@ -1,7 +1,12 @@
 package main
 
 import (
+	"context"
+	"fmt"
 	"log"
+	"os"
+	"os/signal"
+	"syscall"
 
 	"github.com/erickgreco/startup-backend/services/crm-pm-service/cmd/config"
 	"github.com/erickgreco/startup-backend/services/crm-pm-service/cmd/server"
@@ -10,9 +15,19 @@ import (
 )
 
 func main() {
+	if err := run(); err != nil {
+		log.Fatalf("server_failed: %v", err)
+	}
+}
+
+func run() error {
 	cfg := config.Load()
 
 	logger.Init(cfg.LogLevel)
+
+	// * Ctrl+C (SIGINT) o docker/k8s stop (SIGTERM) cancelan ctx
+	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+	defer stop()
 
 	dbcfg := db.Config{
 		MaxConns:              cfg.DBMaxConns,
@@ -23,15 +38,17 @@ func main() {
 		MaxConnLifeTimeJitter: cfg.DBMaxConnLifeTimeJitter,
 	}
 
-	dbpool, err := db.Connect(cfg.DBURL, dbcfg)
+	dbpool, err := db.Connect(ctx, cfg.DBURL, dbcfg)
 	if err != nil {
-		log.Fatalf("db_conn_err: %v", err)
+		return fmt.Errorf("main: %w", err)
 	}
-	defer dbpool.Close()
+	defer dbpool.Close() // * se ejecuta despues de Shutdown: ya no hay peticiones usando el pool
 	logger.Info("database_connection_established")
 
 	srv := server.New(dbpool, cfg)
-	if err := srv.Run(); err != nil {
-		log.Fatalf("server_failed: %v", err)
+	if err := srv.Run(ctx); err != nil {
+		return fmt.Errorf("main: %w", err)
 	}
+
+	return nil
 }

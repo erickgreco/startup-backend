@@ -22,6 +22,9 @@ type Config struct {
 	DBMaxConnIdleTime       time.Duration
 	DBHealthCheckPeriod     time.Duration
 	DBMaxConnLifeTimeJitter time.Duration
+
+	HTTPReadHeaderTimeout time.Duration
+	ShutdownTimeout       time.Duration
 }
 
 func Load() *Config {
@@ -35,6 +38,8 @@ func Load() *Config {
 	viper.SetDefault("MAX_CONN_IDLE_TIME", 10*time.Minute)
 	viper.SetDefault("HEALTH_CHECK_PERIOD", time.Minute)
 	viper.SetDefault("MAX_CONN_LIFETIME_JITTER", 30*time.Second)
+	viper.SetDefault("HTTP_READ_HEADER_TIMEOUT", 5*time.Second)
+	viper.SetDefault("SHUTDOWN_TIMEOUT", 10*time.Second)
 
 	viper.AutomaticEnv()
 	viper.SetEnvKeyReplacer(strings.NewReplacer(".", "_"))
@@ -59,5 +64,7 @@ func Load() *Config {
 		DBMaxConnIdleTime:       viper.GetDuration("MAX_CONN_IDLE_TIME"),
 		DBHealthCheckPeriod:     viper.GetDuration("HEALTH_CHECK_PERIOD"),
 		DBMaxConnLifeTimeJitter: viper.GetDuration("MAX_CONN_LIFETIME_JITTER"),
+		HTTPReadHeaderTimeout:   viper.GetDuration("HTTP_READ_HEADER_TIMEOUT"),
+		ShutdownTimeout:         viper.GetDuration("SHUTDOWN_TIMEOUT"),
 	}
 }

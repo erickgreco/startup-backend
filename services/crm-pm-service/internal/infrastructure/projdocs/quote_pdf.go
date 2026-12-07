@@ -1,12 +1,12 @@
-package quoteserv
+package projdocs
 
 import (
 	"fmt"
 	"strings"
 
 	"github.com/erickgreco/startup-backend/services/crm-pm-service/assets/fonts"
-	"github.com/erickgreco/startup-backend/services/crm-pm-service/internal/domain"
-	"github.com/erickgreco/startup-backend/services/crm-pm-service/internal/infrastructure/projdocument"
+	"github.com/erickgreco/startup-backend/services/crm-pm-service/internal/domain/quotesmod"
+	"github.com/erickgreco/startup-backend/services/crm-pm-service/internal/domain/usermod"
 	"github.com/erickgreco/startup-backend/shared/money"
 	"github.com/gpdf-dev/gpdf"
 	"github.com/gpdf-dev/gpdf/document"
@@ -26,8 +26,15 @@ var (
 	}
 )
 
+// QuoteRenderer genera el PDF de un quote con gpdf. Implementa docsmod.QuoteRenderer
+type QuoteRenderer struct{}
+
+func NewQuoteRenderer() *QuoteRenderer {
+	return &QuoteRenderer{}
+}
+
 // TODO: agregar opcion para escoger font, color, etc
-func RenderQuotePDF(q *domain.QuotesModel, up *domain.UserProfileModel) ([]byte, error) {
+func (r *QuoteRenderer) RenderQuote(q *quotesmod.Quote, up *usermod.UserProfile) ([]byte, error) {
 	doc := gpdf.NewDocument(
 		gpdf.WithPageSize(gpdf.A4),
 		template.WithMargins(document.UniformEdges(document.Mm(18))),
@@ -40,14 +47,14 @@ func RenderQuotePDF(q *domain.QuotesModel, up *domain.UserProfileModel) ([]byte,
 		}),
 	)
 
-	title, err := projdocument.SetTitleLang(up.Language, q.QuoteNumber)
+	title, err := setTitleLang(up.Language, q.QuoteNumber)
 	if err != nil {
-		return nil, err
+		return nil, fmt.Errorf("projdocs: render quote: %w", err)
 	}
 
-	createdLabel, validLabel := projdocument.DateLabels(up.Language)
-	createdAtDate := projdocument.FormatDate(&q.CreatedAt, up.Language)
-	validUntilDate := projdocument.FormatDate(q.ValidUntil, up.Language)
+	createdLabel, validLabel := dateLabels(up.Language)
+	createdAtDate := formatDate(&q.CreatedAt, up.Language)
+	validUntilDate := formatDate(q.ValidUntil, up.Language)
 
 	// Header - se repite en cada pagina
 	doc.Header(func(p *template.PageBuilder) {
@@ -100,7 +107,7 @@ func RenderQuotePDF(q *domain.QuotesModel, up *domain.UserProfileModel) ([]byte,
 	page := doc.AddPage()
 
 	// Parties - dos paneles lado a lado
-	fromLabel, toLabel := projdocument.PartyLabels(up.Language)
+	fromLabel, toLabel := partyLabels(up.Language)
 
 	fromData := []string{up.Email, up.PhoneNumber}
 
@@ -122,7 +129,7 @@ func RenderQuotePDF(q *domain.QuotesModel, up *domain.UserProfileModel) ([]byte,
 	sectionSpacer(page, 8)
 
 	// Project
-	sectionLabel, descLabel, resumeLabel, durationLabel := projdocument.ProjectLabels(up.Language)
+	sectionLabel, descLabel, resumeLabel, durationLabel := projectLabels(up.Language)
 
 	sectionTitle(page, sectionLabel)
 
@@ -133,7 +140,7 @@ func RenderQuotePDF(q *domain.QuotesModel, up *domain.UserProfileModel) ([]byte,
 		r.Col(3, func(c *template.ColBuilder) {
 			c.Text(durationLabel, template.FontSize(7), template.AlignRight(),
 				template.TextColor(colorMuted))
-			c.Text(projdocument.DurationText(up.Language, q.ProjectEstimatedDurationDays),
+			c.Text(durationText(up.Language, q.ProjectEstimatedDurationDays),
 				template.FontSize(10), template.Bold(), template.AlignRight())
 		})
 	})
@@ -153,7 +160,7 @@ func RenderQuotePDF(q *domain.QuotesModel, up *domain.UserProfileModel) ([]byte,
 	sectionSpacer(page, 8)
 
 	// Items
-	descH, qtyH, unitH, priceH, subtotalH := projdocument.ItemHeaders(up.Language)
+	descH, qtyH, unitH, priceH, subtotalH := itemHeaders(up.Language)
 	cur := q.Currency.String()
 
 	headerOpts := []template.TextOption{template.FontSize(8), template.Bold(),
@@ -186,7 +193,7 @@ func RenderQuotePDF(q *domain.QuotesModel, up *domain.UserProfileModel) ([]byte,
 	sectionSpacer(page, 4)
 
 	// Totals - alineados a la derecha
-	subtotalL, totalL := projdocument.TotalLabels(up.Language)
+	subtotalL, totalL := totalLabels(up.Language)
 
 	page.AutoRow(func(r *template.RowBuilder) {
 		r.Col(7, func(c *template.ColBuilder) {})
@@ -242,7 +249,12 @@ func RenderQuotePDF(q *domain.QuotesModel, up *domain.UserProfileModel) ([]byte,
 		})
 	})
 
-	return doc.Generate()
+	out, err := doc.Generate()
+	if err != nil {
+		return nil, fmt.Errorf("projdocs: render quote: generate: %w", err)
+	}
+
+	return out, nil
 }
 
 // itemRow dibuja una fila de la tabla de conceptos: Desc(4) Cant(2) Unidad(2) Precio(2) Subtotal(2)
@@ -342,7 +354,7 @@ func termsLabel(lang string) string {
 	}
 }
 
-func fromName(up *domain.UserProfileModel) string {
+func fromName(up *usermod.UserProfile) string {
 	if up.BusinessName != nil {
 		return *up.BusinessName
 	}

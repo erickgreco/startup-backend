@@ -9,6 +9,7 @@ COMPOSE_FILE := infra/development/docker/docker-compose.yml
 MIGRATIONS_DIR := services/crm-pm-service/internal/infrastructure/db/migrations
 DB_DRIVER := postgres
 DB_URL := postgres://$(DB_USER):$(DB_PASSWORD)@$(DB_HOST):$(DB_PORT)/$(DB_NAME)?sslmode=disable
+LINT_DIR := lint-reports
 
 .PHONY: generate-proto
 generate-proto:
@@ -58,3 +59,15 @@ goose-status:
 goose-create:
 	@read -p "Migration name: " name; \
 	goose -dir $(MIGRATIONS_DIR) create $$name sql
+
+.PHONY: lint
+lint: SHELL := /bin/bash
+lint:
+	@mkdir -p $(LINT_DIR)
+	@report=$(LINT_DIR)/lint-$$(date +%Y-%m-%d_%H%M).txt; \
+	golangci-lint run --color=always ./services/... ./shared/... 2>&1 | tee "$$report.tmp"; \
+	status=$${PIPESTATUS[0]}; \
+	sed 's/\x1b\[[0-9;]*m//g' "$$report.tmp" > "$$report"; \
+	rm -f "$$report.tmp"; \
+	echo "Report: $$report"; \
+	exit $$status

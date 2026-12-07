@@ -1,8 +1,231 @@
 version: "2"
 
 linters:
-  default: standard
-  enable:
-    - errorlint
+  enable: 
+    # Security
     - gosec
+    - bidichk
+    # Errors
+    - errorlint
+    - errname
+    - nilerr
+    - nilnil
+    - nilnesserr
+    - wrapcheck
+    # Context and resources
+    - contextcheck
+    - containedctx
+    - fatcontext
+    - noctx
+    - bodyclose
+    - sqlclosecheck
+    - rowserrcheck
+    # Architecture and conventions
+    - exhaustruct_v5
+    - depguard
+    - exhaustive
+    - forbidigo
+    - tagliatelle
+    - musttag
+    - errchkjson
+    # TODO: activar una vez se modifique el logger
+    # - sloglint
+    # Language bugs
+    - forcetypeassert
+    - makezero
+    - durationcheck
+    - reassign
+    - predeclared
+    - recvcheck
+    - unconvert
+    - unparam
+    # Complexity and modernization
+    - dupl
+    - nestif
+    - cyclop
+    - gocritic
+    - modernize
+    # Test & meta
+    - thelper
+    - usetesting
     - nolintlint
+
+  settings:
+    rowserrcheck:
+      packages:
+        - github.com/jackc/pgx/v5
+
+    exhaustruct_v5:
+      explicit-mode: true
+      enforce-patterns:
+        - '.+/internal/domain(/.+)?\..+'
+        - '.+/internal/infrastructure/repository/sqlgen\..+'
+        - '.+/internal/infrastructure/http/dto\..+'
+
+    # * Arquitectura hexagonal: cada capa depende de las interfaces de domain, nunca de otra capa
+    # * Los pkg son prefijos: ".../internal/infrastructure" cubre repository, http, projdocs, etc
+    depguard:
+      rules:
+        domain:
+          list-mode: lax
+          files:
+            - "**/internal/domain/**"
+            - "!$test"
+          deny:
+            - pkg: github.com/erickgreco/startup-backend/services/crm-pm-service/internal/service
+              desc: domain is the core, it does not depend on services
+            - pkg: github.com/erickgreco/startup-backend/services/crm-pm-service/internal/infrastructure
+              desc: domain is the core, it does not depend on adapters
+            # * docsmod conoce a todos los modelos; si un modelo lo importa se forma un ciclo
+            - pkg: github.com/erickgreco/startup-backend/services/crm-pm-service/internal/domain/docsmod
+              desc: only service, projdocs and cmd depend on docsmod, domain models never import it
+            - pkg: github.com/gin-gonic/gin
+              desc: domain does not import HTTP
+            - pkg: github.com/jackc/pgx
+              desc: domain does not import DB
+            - pkg: github.com/spf13/viper
+              desc: config entrypoint is config.go not domain
+        service-no-adapters:
+          list-mode: lax
+          files:
+            - "**/internal/service/**"
+            - "!$test"
+          deny:
+            - pkg: github.com/erickgreco/startup-backend/services/crm-pm-service/internal/infrastructure
+              desc: service depends on interfaces from domain, never on adapters
+            - pkg: github.com/gpdf-dev/gpdf
+              desc: service uses the renderer through an interface, never gpdf directly
+            - pkg: github.com/gin-gonic/gin
+              desc: service does not import HTTP
+            - pkg: github.com/jackc/pgx
+              desc: service does not communicate with DB
+        http:
+          list-mode: lax
+          files:
+            - "**/internal/infrastructure/http/**"
+            - "!$test"
+          deny:
+            - pkg: github.com/erickgreco/startup-backend/services/crm-pm-service/internal/service
+              desc: handler depends on service interface from domain, not on the implementation
+            - pkg: github.com/erickgreco/startup-backend/services/crm-pm-service/internal/infrastructure/repository
+              desc: handler depends on repository interface from domain not from repository
+            - pkg: github.com/erickgreco/startup-backend/services/crm-pm-service/internal/domain/docsmod
+              desc: handler gets documents through the service, it does not use docsmod
+            - pkg: github.com/jackc/pgx
+              desc: handler does not communicate with DB
+        router:
+          list-mode: lax
+          files:
+            - "**/internal/infrastructure/http/router/**"
+            - "!$test"
+          deny:
+            - pkg: github.com/erickgreco/startup-backend/services/crm-pm-service/internal/domain
+              desc: router only wires routes, handlers and middleware
+        repository:
+          list-mode: lax
+          files:
+            - "**/internal/infrastructure/repository/**"
+            - "!$test"
+          deny:
+            - pkg: github.com/erickgreco/startup-backend/services/crm-pm-service/internal/service
+              desc: repository implements interfaces from domain, it does not call services
+            - pkg: github.com/erickgreco/startup-backend/services/crm-pm-service/internal/infrastructure/http
+              desc: repository does not know HTTP
+            - pkg: github.com/erickgreco/startup-backend/services/crm-pm-service/internal/domain/docsmod
+              desc: repository persists models, it does not render documents
+            - pkg: github.com/gin-gonic/gin
+              desc: repository does not import HTTP
+        shared:
+          list-mode: lax
+          files:
+            - "**/shared/**"
+          deny:
+            - pkg: github.com/erickgreco/startup-backend/services
+              desc: shared is used by every service, it never depends on one
+
+    forbidigo:
+      forbid:
+        - pattern: ^(fmt\.Print.*|print|println)$
+          msg: use logger with key value pairs
+        - pattern: ^gin\.H$
+          msg: HTTP response with DTOs, never gin.H
+        - pattern: ^viper\.Get.*$
+          msg: config is only read in config.go
+
+    tagliatelle:
+      case:
+        rules:
+          json: snake
+
+    musttag:
+      functions:
+        - name: (*github.com/gin-gonic/gin.Context).JSON
+          tag: json
+          arg-pos: 1
+        - name: (*github.com/gin-gonic/gin.Context).ShouldBindJSON
+          tag: json
+          arg-pos: 0
+        - name: github.com/erickgreco/startup-backend/shared/response.Created
+          tag: json
+          arg-pos: 1
+        - name: github.com/erickgreco/startup-backend/shared/response.Ok
+          tag: json
+          arg-pos: 1
+    # TODO: cambiar forma en que trabaja el logger, no aporta realmente tener uno propio, mejor usar slog
+    # sloglint: # ! hay mas opciones a configurar, quiza deba cambiar debido a paquete de logger propio
+
+    predeclared:
+      qualified-name: true
+
+    recvcheck:
+      exclusions:
+        - "*.Scan"
+
+    # * Tambien revisa funciones exportadas. Si la firma la impone una interfaz (driver.Valuer)
+    # * o el valor repetido es intencional, se silencia con //nolint:unparam // <razon>
+    unparam:
+      check-exported: true
+
+    govet:
+      enable-all: true
+      disable:
+        # Reordena campos para ahorrar memoria, rompe el orden logico de los modelos
+        - fieldalignment
+
+    dupl:
+      threshold: 100
+
+    cyclop:
+      max-complexity: 15
+
+    usetesting:
+      context-background: true
+      context-todo: true
+
+    nolintlint: 
+      require-explanation: true
+      require-specific: true
+
+  exclusions:
+    rules:
+      # exhaustruct_v5 solo donde se mapea entre capas y donde domain construye sus modelos.
+      # En service es valido omitir campos que llena la db (UpdatedAt, SentAt, etc)
+      - path-except: internal/(domain|infrastructure/(repository|http/dto))/
+        linters:
+          - exhaustruct_v5
+      - path: _test\.go
+        linters:
+          - wrapcheck
+          - exhaustruct_v5
+          - dupl
+      # Los handlers repiten bind -> ToDomain -> service -> respond por diseño;
+      # cada endpoint se lee de arriba abajo sin saltar a helpers
+      - path: internal/infrastructure/http/handler/
+        linters:
+          - dupl
+      - path: (^|/)config\.go$
+        linters:
+          - forbidigo
+      - path: ^tools/
+        linters:
+          - forbidigo
