@@ -63,7 +63,7 @@ linters:
         - '.+/internal/infrastructure/http/dto\..+'
 
     # * Arquitectura hexagonal: cada capa depende de las interfaces de domain, nunca de otra capa
-    # * Los pkg son prefijos: ".../internal/infrastructure" cubre repository, http, projdocument, etc
+    # * Los pkg son prefijos: ".../internal/infrastructure" cubre repository, http, projdocs, etc
     depguard:
       rules:
         domain:
@@ -76,6 +76,9 @@ linters:
               desc: domain is the core, it does not depend on services
             - pkg: github.com/erickgreco/startup-backend/services/crm-pm-service/internal/infrastructure
               desc: domain is the core, it does not depend on adapters
+            # * docsmod conoce a todos los modelos; si un modelo lo importa se forma un ciclo
+            - pkg: github.com/erickgreco/startup-backend/services/crm-pm-service/internal/domain/docsmod
+              desc: only service, projdocs and cmd depend on docsmod, domain models never import it
             - pkg: github.com/gin-gonic/gin
               desc: domain does not import HTTP
             - pkg: github.com/jackc/pgx
@@ -106,6 +109,8 @@ linters:
               desc: handler depends on service interface from domain, not on the implementation
             - pkg: github.com/erickgreco/startup-backend/services/crm-pm-service/internal/infrastructure/repository
               desc: handler depends on repository interface from domain not from repository
+            - pkg: github.com/erickgreco/startup-backend/services/crm-pm-service/internal/domain/docsmod
+              desc: handler gets documents through the service, it does not use docsmod
             - pkg: github.com/jackc/pgx
               desc: handler does not communicate with DB
         router:
@@ -126,6 +131,8 @@ linters:
               desc: repository implements interfaces from domain, it does not call services
             - pkg: github.com/erickgreco/startup-backend/services/crm-pm-service/internal/infrastructure/http
               desc: repository does not know HTTP
+            - pkg: github.com/erickgreco/startup-backend/services/crm-pm-service/internal/domain/docsmod
+              desc: repository persists models, it does not render documents
             - pkg: github.com/gin-gonic/gin
               desc: repository does not import HTTP
         shared:
@@ -210,6 +217,11 @@ linters:
         linters:
           - wrapcheck
           - exhaustruct_v5
+          - dupl
+      # Los handlers repiten bind -> ToDomain -> service -> respond por diseño;
+      # cada endpoint se lee de arriba abajo sin saltar a helpers
+      - path: internal/infrastructure/http/handler/
+        linters:
           - dupl
       - path: (^|/)config\.go$
         linters:
