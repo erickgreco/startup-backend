@@ -37,6 +37,8 @@ func FromLeadDomain(l *leadsmod.Lead) any {
 	switch l.Source {
 	case leadsmod.Manual:
 		return toLeadResponseUser(l)
+	case leadsmod.LandingPage, leadsmod.Email, leadsmod.WsApp:
+		return toLeadResponseClient(l)
 	default:
 		return toLeadResponseClient(l)
 	}

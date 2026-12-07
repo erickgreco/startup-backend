@@ -69,7 +69,7 @@ func TestRespondError(t *testing.T) {
 		t.Run(tt.name, func(t *testing.T) {
 			w := httptest.NewRecorder()
 			c, _ := gin.CreateTestContext(w)
-			c.Request = httptest.NewRequest(http.MethodGet, "/", nil)
+			c.Request = httptest.NewRequestWithContext(t.Context(), http.MethodGet, "/", nil)
 
 			respondError(c, "test", tt.err)
 
@@ -94,7 +94,7 @@ func TestRespondError(t *testing.T) {
 }
 
 func TestRespondError_ClientClosedRequest(t *testing.T) {
-	ctx, cancel := context.WithCancel(context.Background())
+	ctx, cancel := context.WithCancel(t.Context())
 	cancel()
 
 	w := httptest.NewRecorder()

@@ -3,7 +3,7 @@ package dto
 import (
 	"time"
 
-	"github.com/erickgreco/startup-backend/services/crm-pm-service/internal/domain"
+	"github.com/erickgreco/startup-backend/services/crm-pm-service/internal/domain/usermod"
 )
 
 type UserProfileResponse struct {
@@ -24,7 +24,7 @@ type UserProfileResponse struct {
 	UpdatedAt       time.Time `json:"updated_at"`
 }
 
-func FromUserProfileDomain(up *domain.UserProfileModel) UserProfileResponse {
+func FromUserProfileDomain(up *usermod.UserProfile) UserProfileResponse {
 	return UserProfileResponse{
 		ID:              up.ID.String(),
 		FirstName:       up.FirstName,

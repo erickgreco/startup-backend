@@ -4,9 +4,10 @@ import (
 	"fmt"
 
 	"github.com/erickgreco/startup-backend/services/crm-pm-service/internal/domain"
+	"github.com/erickgreco/startup-backend/services/crm-pm-service/internal/domain/quotesmod"
 )
 
-func validateRequest(req *domain.QuoteRequest) error {
+func validateRequest(req *quotesmod.Quote) error {
 	switch {
 	case req.ClientName == "", req.ClientEmail == "", req.ClientPhone == "":
 		return domain.ErrMissingClientData
@@ -23,15 +24,14 @@ func validateRequest(req *domain.QuoteRequest) error {
 	return nil
 }
 
-func validateRequestItems(reqItems []domain.ItemRequest) error {
-	switch {
-	case len(reqItems) == 0:
+func validateRequestItems(reqItems []quotesmod.Item) error {
+	if len(reqItems) == 0 {
 		return domain.ErrMissingItems
 	}
 
 	for i, item := range reqItems {
 		switch {
-		case !domain.IsValidQuantity(item.Quantity):
+		case !quotesmod.IsValidQuantity(item.Quantity):
 			return fmt.Errorf("items[%d]: %w", i, domain.ErrInvalidQuantity)
 		case !item.UnitPrice.IsPositive():
 			return fmt.Errorf("items[%d]: %w", i, domain.ErrInvalidUnitPrice)

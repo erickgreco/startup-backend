@@ -11,7 +11,7 @@ func (c Currency) MarshalJSON() ([]byte, error) {
 		return nil, fmt.Errorf("marshal_currency: empty_currency: %w", ErrInvalidCurrency)
 	}
 
-	return json.Marshal(c.code)
+	return json.Marshal(c.code) //nolint:wrapcheck // json.Marshal de un string no falla, no hay contexto que agregar
 }
 
 // * JSON -> Currency

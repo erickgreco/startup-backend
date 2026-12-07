@@ -1,6 +1,11 @@
 package dto
 
-import "github.com/erickgreco/startup-backend/services/crm-pm-service/internal/domain/leadsmod"
+import (
+	"time"
+
+	"github.com/erickgreco/startup-backend/services/crm-pm-service/internal/domain/leadsmod"
+	"github.com/google/uuid"
+)
 
 type CreateLeadRequest struct {
 	Name         string `json:"name" binding:"required"`
@@ -17,6 +22,15 @@ func (r CreateLeadRequest) ToDomain() *leadsmod.Lead {
 		PhoneNumber:  r.PhoneNumber,
 		Email:        r.Email,
 		Message:      r.Message,
+		// ** Los llena el service o la db
+		ID:           uuid.Nil,
+		DataQuality:  "",
+		QualityScore: 0,
+		Status:       "",
+		CreatedAt:    time.Time{},
+		UpdatedAt:    time.Time{},
+		// ** Lo asigna el handler segun el endpoint
+		Source: "",
 	}
 }
 

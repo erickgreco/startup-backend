@@ -1,6 +1,14 @@
 package dto
 
-import "github.com/erickgreco/startup-backend/services/crm-pm-service/internal/domain"
+import (
+	"fmt"
+	"time"
+
+	"github.com/erickgreco/startup-backend/services/crm-pm-service/internal/domain"
+	"github.com/erickgreco/startup-backend/services/crm-pm-service/internal/domain/usermod"
+	"github.com/erickgreco/startup-backend/shared/money"
+	"github.com/google/uuid"
+)
 
 type UserProfileRequest struct {
 	FirstName       string  `json:"first_name" binding:"required"`
@@ -16,8 +24,13 @@ type UserProfileRequest struct {
 	WebsiteURL      *string `json:"website_url,omitempty"`
 }
 
-func (r UserProfileRequest) ToDomain() *domain.UserProfileRequest {
-	return &domain.UserProfileRequest{
+func (r UserProfileRequest) ToDomain() (*usermod.UserProfile, error) {
+	cur, err := money.ParseCurrency(r.DefaultCurrency)
+	if err != nil {
+		return nil, fmt.Errorf("dto: %w: %w", domain.ErrInvalidCurrency, err)
+	}
+
+	return &usermod.UserProfile{
 		FirstName:       r.FirstName,
 		LastName:        r.LastName,
 		Email:           r.Email,
@@ -26,8 +39,13 @@ func (r UserProfileRequest) ToDomain() *domain.UserProfileRequest {
 		BusinessName:    r.BusinessName,
 		Industry:        r.Industry,
 		LogoURL:         r.LogoURL,
-		DefaultCurrency: r.DefaultCurrency,
+		DefaultCurrency: cur,
 		Language:        r.Language,
 		WebsiteURL:      r.WebsiteURL,
-	}
+		// ** Los llena el service o la db
+		ID:        uuid.Nil,
+		Timezone:  "",
+		CreatedAt: time.Time{},
+		UpdatedAt: time.Time{},
+	}, nil
 }

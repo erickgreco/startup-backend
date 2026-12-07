@@ -8,7 +8,7 @@ import (
 // * Amount -> JSON
 // * Se escribe como string ("10.50"), un numero JSON puede perder precision en el cliente
 func (a Amount) MarshalJSON() ([]byte, error) {
-	return json.Marshal(a.String())
+	return json.Marshal(a.String()) //nolint:wrapcheck // json.Marshal de un string no falla, no hay contexto que agregar
 }
 
 // * JSON -> Amount

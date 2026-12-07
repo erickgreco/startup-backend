@@ -2,6 +2,7 @@ package db
 
 import (
 	"context"
+	"fmt"
 	"time"
 
 	"github.com/jackc/pgx/v5/pgxpool"
@@ -16,10 +17,10 @@ type Config struct {
 	MaxConnLifeTimeJitter time.Duration
 }
 
-func Connect(conn string, cfg Config) (*pgxpool.Pool, error) {
+func Connect(ctx context.Context, conn string, cfg Config) (*pgxpool.Pool, error) {
 	conf, err := pgxpool.ParseConfig(conn)
 	if err != nil {
-		return nil, err
+		return nil, fmt.Errorf("db: connect: parse config: %w", err)
 	}
 
 	conf.MaxConns = cfg.MaxConns
@@ -29,15 +30,14 @@ func Connect(conn string, cfg Config) (*pgxpool.Pool, error) {
 	conf.HealthCheckPeriod = cfg.HealthCheckPeriod
 	conf.MaxConnLifetimeJitter = cfg.MaxConnLifeTimeJitter
 
-	ctx := context.Background()
-
 	pool, err := pgxpool.NewWithConfig(ctx, conf)
 	if err != nil {
-		return nil, err
+		return nil, fmt.Errorf("db: connect: create pool: %w", err)
 	}
 
 	if err := pool.Ping(ctx); err != nil {
-		return nil, err
+		pool.Close()
+		return nil, fmt.Errorf("db: connect: ping: %w", err)
 	}
 
 	return pool, nil

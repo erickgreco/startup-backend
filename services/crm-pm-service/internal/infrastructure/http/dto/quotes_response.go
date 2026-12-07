@@ -3,7 +3,7 @@ package dto
 import (
 	"time"
 
-	"github.com/erickgreco/startup-backend/services/crm-pm-service/internal/domain"
+	"github.com/erickgreco/startup-backend/services/crm-pm-service/internal/domain/quotesmod"
 	"github.com/google/uuid"
 )
 
@@ -48,7 +48,7 @@ type ItemResponse struct {
 	UpdatedAt   time.Time `json:"updated_at"`
 }
 
-func FromItemDomain(i *domain.QuoteItem) ItemResponse {
+func FromItemDomain(i *quotesmod.Item) ItemResponse {
 	return ItemResponse{
 		ID:          i.ID,
 		QuoteID:     i.QuoteID,
@@ -63,7 +63,7 @@ func FromItemDomain(i *domain.QuoteItem) ItemResponse {
 	}
 }
 
-func FromQuoteDomain(q *domain.QuotesModel) QuoteResponse {
+func FromQuoteDomain(q *quotesmod.Quote) QuoteResponse {
 	items := make([]ItemResponse, len(q.Items))
 
 	for i, item := range q.Items {

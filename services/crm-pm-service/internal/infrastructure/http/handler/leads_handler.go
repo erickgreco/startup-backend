@@ -88,7 +88,7 @@ func (h *LeadsHandler) UpdateStatus(c *gin.Context) {
 		return
 	}
 
-	if err := c.ShouldBindJSON(&req); err != nil {
+	if err = c.ShouldBindJSON(&req); err != nil {
 		respondError(c, "failed_to_update_lead_status", fmt.Errorf("%w: %w", errInvalidReqBody, err))
 		return
 	}

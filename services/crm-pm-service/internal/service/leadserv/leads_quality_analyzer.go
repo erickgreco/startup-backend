@@ -23,7 +23,7 @@ const (
 )
 
 type LocalLeadAnalyzer struct {
-	//** Peso de cada indicador (configurable)
+	// ** Peso de cada indicador (configurable)
 	weights  map[QualityIndicator]float64
 	keywords *keywords
 }
@@ -49,7 +49,7 @@ func NewLocalLeadAnalyzer() *LocalLeadAnalyzer {
 	return &LocalLeadAnalyzer{
 		weights: map[QualityIndicator]float64{
 			LengthIndicator:      0.15, // 15% del score
-			StructureIndicator:   0.25, //25%
+			StructureIndicator:   0.25, // 25%
 			SpecificityIndicator: 0.35, // 35%
 			UrgencyIndicator:     0.15, // 15%
 			NumbersIndicator:     0.10, // 10%

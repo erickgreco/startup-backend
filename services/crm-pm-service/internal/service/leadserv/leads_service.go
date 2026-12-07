@@ -48,7 +48,7 @@ func (s *Service) CreateLead(ctx context.Context, lead *leadsmod.Lead) (*leadsmo
 
 	lead, err := s.repo.CreateLead(ctx, model)
 	if err != nil {
-		return nil, err
+		return nil, fmt.Errorf("leads service: create lead: %w", err)
 	}
 
 	return lead, nil
@@ -57,7 +57,7 @@ func (s *Service) CreateLead(ctx context.Context, lead *leadsmod.Lead) (*leadsmo
 func (s *Service) GetLeadsByStatus(ctx context.Context, status leadsmod.Status) ([]*leadsmod.Lead, error) {
 	leads, err := s.repo.GetLeadsByStatus(ctx, status)
 	if err != nil {
-		return nil, err
+		return nil, fmt.Errorf("leads service: get leads by status: %w", err)
 	}
 
 	return leads, nil
@@ -66,7 +66,7 @@ func (s *Service) GetLeadsByStatus(ctx context.Context, status leadsmod.Status) 
 func (s *Service) GetLeadByID(ctx context.Context, id uuid.UUID) (*leadsmod.Lead, error) {
 	lead, err := s.repo.GetLeadByID(ctx, id)
 	if err != nil {
-		return nil, err
+		return nil, fmt.Errorf("leads service: get lead by id: %w", err)
 	}
 
 	return lead, nil
@@ -79,7 +79,7 @@ func (s *Service) UpdateLeadStatus(ctx context.Context, id uuid.UUID, status lea
 
 	lead, err := s.repo.UpdateLeadStatus(ctx, id, status)
 	if err != nil {
-		return nil, err
+		return nil, fmt.Errorf("leads service: update lead status: %w", err)
 	}
 
 	return lead, nil
@@ -87,7 +87,7 @@ func (s *Service) UpdateLeadStatus(ctx context.Context, id uuid.UUID, status lea
 
 func (s *Service) DeleteLead(ctx context.Context, id uuid.UUID) error {
 	if err := s.repo.DeleteLead(ctx, id); err != nil {
-		return err
+		return fmt.Errorf("leads service: delete lead: %w", err)
 	}
 
 	return nil
@@ -96,7 +96,7 @@ func (s *Service) DeleteLead(ctx context.Context, id uuid.UUID) error {
 func (s *Service) GetLeadsByEmail(ctx context.Context, email string) ([]*leadsmod.Lead, error) {
 	leads, err := s.repo.GetLeadsByEmail(ctx, email)
 	if err != nil {
-		return nil, err
+		return nil, fmt.Errorf("leads service: get leads by email: %w", err)
 	}
 
 	return leads, nil

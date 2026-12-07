@@ -1,8 +1,8 @@
 package handler
 
 import (
-	"net/http"
-
+	"github.com/erickgreco/startup-backend/services/crm-pm-service/internal/infrastructure/http/dto"
+	"github.com/erickgreco/startup-backend/shared/response"
 	"github.com/gin-gonic/gin"
 )
 
@@ -14,5 +14,5 @@ func NewHealthHandler() *HealthHandler {
 }
 
 func (h *HealthHandler) Check(c *gin.Context) {
-	c.JSON(http.StatusOK, gin.H{"status": "ok"})
+	response.Ok(c, dto.HealthResponse{Status: "ok"})
 }
