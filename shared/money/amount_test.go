@@ -140,40 +140,42 @@ func TestAmount_Add(t *testing.T) {
 }
 
 func TestAmount_Mul(t *testing.T) {
+	d := decimal.RequireFromString
+
 	tests := []struct {
 		name    string
 		minor   int64
-		factor  string
+		factor  decimal.Decimal
 		want    int64
 		wantErr error
 	}{
-		{name: "integer factor", minor: 50000, factor: "40", want: 2000000},
-		{name: "rounds down", minor: 1001, factor: "0.33", want: 330},
-		{name: "rounds up", minor: 1005, factor: "0.33", want: 332},
-		{name: "half rounds away from zero", minor: 1, factor: "0.5", want: 1},
-		{name: "negative half rounds away from zero", minor: -1, factor: "0.5", want: -1},
-		{name: "negative factor", minor: 1000, factor: "-1.5", want: -1500},
-		{name: "positive exponent", minor: 5, factor: "1e2", want: 500},
-		{name: "zero factor", minor: 1000, factor: "0", want: 0},
-		{name: "zero amount", minor: 0, factor: "5", want: 0},
-		{name: "zero with huge exponent", minor: 1000, factor: "0e100000000", want: 0},
-		{name: "zero amount with huge factor", minor: 0, factor: "1e100000000", want: 0},
-		{name: "exact max", minor: math.MaxInt64, factor: "1", want: math.MaxInt64},
-		{name: "max factor decimals", minor: 100, factor: "0.000000000000000001", want: 0},
+		{name: "integer factor", minor: 50000, factor: d("40"), want: 2000000},
+		{name: "rounds down", minor: 1001, factor: d("0.33"), want: 330},
+		{name: "rounds up", minor: 1005, factor: d("0.33"), want: 332},
+		{name: "half rounds away from zero", minor: 1, factor: d("0.5"), want: 1},
+		{name: "negative half rounds away from zero", minor: -1, factor: d("0.5"), want: -1},
+		{name: "negative factor", minor: 1000, factor: d("-1.5"), want: -1500},
+		{name: "positive exponent", minor: 5, factor: d("1e2"), want: 500},
+		{name: "zero factor", minor: 1000, factor: d("0"), want: 0},
+		{name: "zero amount", minor: 0, factor: d("5"), want: 0},
+		// * decimal >= v1.5 rechaza exponentes > 10000 en NewFromString
+		{name: "zero with huge exponent", minor: 1000, factor: decimal.New(0, 100_000_000), want: 0},
+		{name: "zero amount with huge factor", minor: 0, factor: decimal.New(1, 100_000_000), want: 0},
+		{name: "exact max", minor: math.MaxInt64, factor: d("1"), want: math.MaxInt64},
+		{name: "max factor decimals", minor: 100, factor: d("0.000000000000000001"), want: 0},
 
-		{name: "overflow should fail", minor: math.MaxInt64, factor: "2", wantErr: ErrOutOfRange},
-		{name: "underflow should fail", minor: math.MinInt64, factor: "2", wantErr: ErrOutOfRange},
-		{name: "huge factor should fail", minor: 1, factor: "1e100000000", wantErr: ErrOutOfRange},
-		{name: "huge negative factor should fail", minor: 1, factor: "-1e100000000", wantErr: ErrOutOfRange},
-		{name: "tiny factor should fail", minor: 1, factor: "1e-100000000", wantErr: ErrTooManyDecimals},
+		{name: "overflow should fail", minor: math.MaxInt64, factor: d("2"), wantErr: ErrOutOfRange},
+		{name: "underflow should fail", minor: math.MinInt64, factor: d("2"), wantErr: ErrOutOfRange},
+		{name: "huge factor should fail", minor: 1, factor: decimal.New(1, 100_000_000), wantErr: ErrOutOfRange},
+		{name: "huge negative factor should fail", minor: 1, factor: decimal.New(-1, 100_000_000), wantErr: ErrOutOfRange},
+		{name: "tiny factor should fail", minor: 1, factor: decimal.New(1, -100_000_000), wantErr: ErrTooManyDecimals},
 	}
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			factor := mustDecimal(t, tt.factor)
 			start := time.Now()
 
-			got, err := FromMinor(tt.minor).Mul(factor)
+			got, err := FromMinor(tt.minor).Mul(tt.factor)
 
 			assertAmount(t, got, err, tt.want, tt.wantErr)
 
