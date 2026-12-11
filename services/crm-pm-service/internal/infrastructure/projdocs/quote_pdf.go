@@ -324,6 +324,7 @@ func labeledParagraph(c *template.ColBuilder, label, text string) {
 	c.Text(text, template.FontSize(9))
 }
 
+// TODO: Cambiar por metodo Format en money package
 // moneyText formatea "MXN 15,000.00"
 func moneyText(cur string, m money.Amount) string {
 	s := m.String()
