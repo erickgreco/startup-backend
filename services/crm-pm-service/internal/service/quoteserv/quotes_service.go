@@ -8,6 +8,7 @@ import (
 	"github.com/erickgreco/startup-backend/services/crm-pm-service/internal/domain"
 	"github.com/erickgreco/startup-backend/services/crm-pm-service/internal/domain/docsmod"
 	"github.com/erickgreco/startup-backend/services/crm-pm-service/internal/domain/leadsmod"
+	"github.com/erickgreco/startup-backend/services/crm-pm-service/internal/domain/mailmod"
 	"github.com/erickgreco/startup-backend/services/crm-pm-service/internal/domain/quotesmod"
 	"github.com/erickgreco/startup-backend/shared/idgen"
 	"github.com/erickgreco/startup-backend/shared/money"
@@ -23,17 +24,15 @@ type QuoteService struct {
 	quoteRepo     quotesmod.QuoteRepository
 	leadRepo      leadsmod.LeadRepository
 	quoteRenderer docsmod.QuoteRenderer
+	quoteMailer   mailmod.QuoteMailer
 }
 
-func NewQuoteService(
-	quoteRepo quotesmod.QuoteRepository,
-	leadRepo leadsmod.LeadRepository,
-	quoteRenderer docsmod.QuoteRenderer,
-) *QuoteService {
+func NewQuoteService(quoteRepo quotesmod.QuoteRepository, leadRepo leadsmod.LeadRepository, quoteRenderer docsmod.QuoteRenderer, quoteMailer mailmod.QuoteMailer) *QuoteService {
 	return &QuoteService{
 		quoteRepo:     quoteRepo,
 		leadRepo:      leadRepo,
 		quoteRenderer: quoteRenderer,
+		quoteMailer:   quoteMailer,
 	}
 }
 

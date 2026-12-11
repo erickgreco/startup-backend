@@ -10,10 +10,12 @@ import (
 	"github.com/erickgreco/startup-backend/services/crm-pm-service/cmd/config"
 	"github.com/erickgreco/startup-backend/services/crm-pm-service/internal/domain/docsmod"
 	"github.com/erickgreco/startup-backend/services/crm-pm-service/internal/domain/leadsmod"
+	"github.com/erickgreco/startup-backend/services/crm-pm-service/internal/domain/mailmod"
 	"github.com/erickgreco/startup-backend/services/crm-pm-service/internal/domain/quotesmod"
 	"github.com/erickgreco/startup-backend/services/crm-pm-service/internal/domain/usermod"
 	"github.com/erickgreco/startup-backend/services/crm-pm-service/internal/infrastructure/http/handler"
 	"github.com/erickgreco/startup-backend/services/crm-pm-service/internal/infrastructure/http/router"
+	"github.com/erickgreco/startup-backend/services/crm-pm-service/internal/infrastructure/mailing"
 	"github.com/erickgreco/startup-backend/services/crm-pm-service/internal/infrastructure/projdocs"
 	"github.com/erickgreco/startup-backend/services/crm-pm-service/internal/infrastructure/repository/leadsrep"
 	"github.com/erickgreco/startup-backend/services/crm-pm-service/internal/infrastructure/repository/quotesrep"
@@ -74,7 +76,8 @@ func (s *Server) buildHandlers() *router.Handlers {
 
 	var quotesRepo quotesmod.QuoteRepository = quotesrep.NewQuotesRepository(s.db)
 	var quotesRenderer docsmod.QuoteRenderer = projdocs.NewQuoteRenderer()
-	var quotesSrv quotesmod.QuoteService = quoteserv.NewQuoteService(quotesRepo, leadsRepo, quotesRenderer)
+	var quoteMailer mailmod.QuoteMailer = mailing.NewQuoteMailer(s.cfg.ResendAPIKey)
+	var quotesSrv quotesmod.QuoteService = quoteserv.NewQuoteService(quotesRepo, leadsRepo, quotesRenderer, quoteMailer)
 	quotesHandler := handler.NewQuotesHandler(quotesSrv)
 
 	var userProfileRepo usermod.UserProfileRepository = usersrep.NewUserProfileRepository(s.db)
