@@ -9,6 +9,7 @@ require (
 	github.com/jackc/pgerrcode v0.0.0-20250907135507-afb5586c32a6
 	github.com/jackc/pgx/v5 v5.10.0
 	github.com/nyaruka/phonenumbers/v2 v2.0.13
+	github.com/resend/resend-go/v4 v4.16.0
 	github.com/shopspring/decimal v1.4.0
 	github.com/spf13/viper v1.21.0
 )

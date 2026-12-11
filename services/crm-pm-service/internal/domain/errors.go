@@ -31,6 +31,8 @@ func (e *Error) Error() string {
 	return e.Code
 }
 
+// TODO: cambiar snake case por string simple
+
 // Generales
 var (
 	ErrInternal              = &Error{KindInternal, "internal_error"}
@@ -71,4 +73,9 @@ var (
 	ErrInvalidPhoneNumber = &Error{KindInvalid, "invalid_phone_number"}
 	ErrInvalidLanguage    = &Error{KindInvalid, "invalid_language"}
 	ErrInvalidCurrency    = &Error{KindInvalid, "invalid_currency"}
+)
+
+// Mail
+var (
+	ErrMailUnavailable = &Error{KindInternal, "mail_unavailable"}
 )
